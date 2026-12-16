@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1124">
+<title>Algorithm Arena · Day 1</title>
+<meta name="description" content="Play-on-your-phone introduction to algorithms: what an algorithm is, how to specify one, and how running times grow.">
+<style>
+:root{
+  --bg:#0e1124;--panel:#171b38;--panel2:#20264d;--line:#30376e;--ink:#eef0ff;--muted:#a6aedb;
+  --cyan:#4de1ff;--pink:#ff5fa2;--yellow:#ffd54a;--green:#5ef2a0;--red:#ff6b6b;--violet:#b18cff;--orange:#ff9f5a;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 10% -5%,#262d6e 0,transparent 50%),radial-gradient(circle at 110% 10%,#3d1c52 0,transparent 45%);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+h1,h2,h3{font-family:var(--mono);line-height:1.2;margin:0 0 .5em}
+h2{font-size:1.35rem}
+h3{font-size:1.05rem;color:var(--cyan)}
+p{margin:.35em 0 .8em}
+sup{font-size:.7em}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(14,17,36,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:10px;padding:10px 0 8px}
+.brand{font-family:var(--mono);font-weight:800;letter-spacing:.05em;font-size:.95rem;white-space:nowrap}
+.brand b{color:var(--pink)}
+.who{margin-left:auto;font-size:.85rem;color:var(--muted);max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-family:var(--mono);font-weight:800;background:var(--yellow);color:#1b1503;border-radius:999px;padding:3px 12px;font-size:.95rem;transition:transform .2s}
+.pill.bump{transform:scale(1.2)}
+.steps{display:flex;gap:6px;padding-bottom:10px}
+.steps span{flex:1;height:6px;border-radius:3px;background:var(--panel2);position:relative;overflow:hidden}
+.steps span.on{background:var(--cyan)}
+.steps span.done{background:var(--green)}
+
+/* screens */
+.screen{display:none;padding:20px 0 90px}
+.screen.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--pink);margin-bottom:4px}
+.lead{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.btn{display:block;width:100%;background:var(--cyan);color:#071022;border:0;border-radius:12px;padding:13px 18px;font-weight:800;font-size:1.02rem;margin-top:14px}
+.btn:disabled{opacity:.35}
+.btn.alt{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.pink{background:var(--pink);color:#1a0612}
+.btnrow{display:flex;gap:8px}
+.btnrow .btn{margin-top:8px;font-size:.9rem;padding:10px}
+.feedback{min-height:1.4em;margin:10px 0 0;font-weight:700}
+.ok{color:var(--green)}.bad{color:var(--red)}
+.explain{background:var(--panel2);border-left:4px solid var(--cyan);border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0;display:none;font-size:.95rem}
+.explain.show{display:block;animation:fade .3s}
+.ref{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.learn{border-color:var(--yellow);background:linear-gradient(180deg,rgba(255,213,74,.08),transparent 60%),var(--panel)}
+.learn h3{color:var(--yellow)}
+.learn .tag{display:inline-block;font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;background:var(--yellow);color:#1b1503;border-radius:6px;padding:2px 8px;margin-bottom:8px;font-weight:800}
+code,.code{font-family:var(--mono);background:var(--panel2);border-radius:6px;padding:1px 6px;font-size:.92em}
+.kw{color:var(--pink);font-weight:700}
+.counter{font-family:var(--mono);color:var(--muted);font-size:.8rem;float:right}
+.float{position:fixed;z-index:60;font-family:var(--mono);font-weight:900;font-size:1.6rem;color:var(--yellow);pointer-events:none;animation:rise 1.1s ease-out forwards;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+@keyframes rise{to{transform:translateY(-70px);opacity:0}}
+.confetti{position:fixed;top:-20px;width:9px;height:13px;z-index:99;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* start */
+.hero h1{font-size:clamp(2.4rem,11vw,3.4rem);line-height:1;margin:.2em 0 .3em}
+.hero h1 span{color:var(--cyan);display:block}
+input[type=text]{width:100%;font:inherit;font-size:1.1rem;background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+input[type=text]:focus{border-color:var(--cyan)}
+.map{list-style:none;padding:0;margin:0}
+.map li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.map li:last-child{border:0}
+.map .n{font-family:var(--mono);font-weight:800;color:var(--c);min-width:2.2em}
+.map small{display:block;color:var(--muted)}
+.teacherlink{display:block;text-align:center;margin-top:22px;color:var(--muted);font-size:.85rem;background:none;border:0;text-decoration:underline;width:100%}
+
+/* glossary */
+.gl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.93rem}
+.gl b{color:var(--yellow)}
+.gl span{color:var(--muted)}
+
+/* R1 */
+.stepsList{list-style:none;padding:0;margin:10px 0;counter-reset:s}
+.stepsList li{counter-increment:s}
+.stepsList button{width:100%;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 12px 10px 46px;margin:6px 0;position:relative;font-size:.98rem}
+.stepsList button::before{content:counter(s);position:absolute;left:10px;top:9px;width:24px;height:24px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.stepsList button.right{border-color:var(--green);background:rgba(94,242,160,.13)}
+.stepsList button.wrong{border-color:var(--red);background:rgba(255,107,107,.12);animation:shake .35s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button{background:transparent;border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.95rem}
+.chips button.right{background:var(--green);color:#071022;border-color:var(--green)}
+.chips button.wrong{border-color:var(--red);color:var(--red);opacity:.6}
+.robotIn{color:var(--muted);font-size:.92rem}
+
+/* R2 cards */
+.table{background:radial-gradient(ellipse at center,#1d5a46 0,#123b2f 75%);border:1px solid #2c7a5f;border-radius:16px;padding:12px}
+.zl{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:#bfe9d7;margin:4px 0}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hand{display:flex;flex-wrap:wrap;align-items:center;min-height:74px;row-gap:6px}
+.pile{display:flex;padding-right:22px}
+.pile .card{margin-right:-22px}
+.card{--cw:min(44px,11vw);width:var(--cw);height:calc(var(--cw)*1.42);background:#fdfdfd;color:#16182b;border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.35);position:relative;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;flex:none}
+.card.red{color:#d0213b}
+.card .s{font-size:1.25rem}
+.card .r{position:absolute;top:2px;left:4px;font-weight:700;font-size:.78rem;line-height:1}
+.card.back{background:repeating-linear-gradient(45deg,#3b4bb8 0 5px,#2f3d9e 5px 10px);border:2px solid #fff}
+.card.key{outline:3px solid var(--yellow);transform:translateY(-3px)}
+.card.new{animation:pop .4s}
+@keyframes pop{from{transform:scale(.5);opacity:.3}to{transform:none;opacity:1}}
+.slot{width:16px;height:calc(min(44px,11vw)*1.42);margin:0 2px;border:2px dashed rgba(255,255,255,.35);border-radius:6px;background:transparent;padding:0;flex:none}
+.slot:active,.slot:hover{border-color:var(--yellow);background:rgba(255,213,74,.25)}
+.slot.bad{border-color:var(--red);background:rgba(255,107,107,.35);animation:shake .35s}
+.inv{font-family:var(--mono);font-size:.75rem;color:#d7fbe9;border-top:2px solid var(--green);display:inline-block;padding-top:3px;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--panel2);border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font-family:var(--mono);font-size:1.35rem;color:var(--cyan)}
+.stat span{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+/* reorder */
+.ro-list{list-style:none;padding:0;margin:10px 0}
+.ro{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:6px 8px;margin:6px 0}
+.ro .main{display:flex;align-items:center;gap:8px}
+.ro .txt{flex:1;font-family:var(--mono);font-size:.92rem}
+.solved .ro .txt{padding-left:calc(var(--ind,0)*1.3em)}
+.ro .ctrl{display:flex;gap:4px}
+.ro .ctrl button{background:var(--panel);border:1px solid var(--line);border-radius:8px;width:36px;height:34px;padding:0;font-size:.85rem}
+.ro .ctrl button:disabled{opacity:.3}
+.ro .hintb{width:30px!important;color:var(--yellow)}
+.ro .hint{display:none;color:var(--yellow);font-size:.85rem;padding:4px 2px 2px 4px}
+.ro.showhint .hint{display:block}
+.ro.ok{border-color:var(--green);background:rgba(94,242,160,.1)}
+.ro.bad{border-color:var(--red);background:rgba(255,107,107,.1)}
+
+/* MCQ */
+.mcq button{display:block;width:100%;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:11px 14px;margin:7px 0}
+.mcq button.right{border-color:var(--green);background:rgba(94,242,160,.13)}
+.mcq button.wrong{border-color:var(--red);opacity:.6;animation:shake .35s}
+
+/* R3 */
+.halve{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;min-height:44px}
+.halve .h{font-family:var(--mono);font-weight:800;background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:6px 10px;animation:pop .35s both}
+.halve .ar{color:var(--muted);animation:pop .35s both}
+.halve .h.last{border-color:var(--green);color:var(--green)}
+.big{font-family:var(--mono);font-size:1.15rem;font-weight:800;color:var(--yellow)}
+.track{position:relative;background:var(--panel2);border-radius:14px;padding:8px 10px 26px;overflow:hidden}
+.lane{height:40px;border-bottom:1px dashed var(--line);display:flex;align-items:center}
+.lane.hl{background:rgba(255,213,74,.12)}
+.lane .lab{width:58px;font-family:var(--mono);font-weight:800;font-size:.85rem;flex:none}
+.lane .run{position:relative;flex:1;height:100%}
+.runner{position:absolute;top:50%;left:0;transform:translate(-10px,-50%);transition:left .9s cubic-bezier(.3,1.3,.5,1);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.runner .dot{width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);flex:none;display:grid;place-items:center;font-size:.7rem}
+.runner .val{font-family:var(--mono);font-size:.7rem;background:rgba(14,17,36,.88);padding:1px 5px;border-radius:5px}
+.runner.flip{flex-direction:row-reverse;transform:translate(calc(-100% + 10px),-50%)}
+.axis{position:absolute;left:68px;right:10px;bottom:5px;height:16px;font-family:var(--mono);font-size:.62rem;color:var(--muted)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.finish{position:absolute;top:8px;bottom:24px;right:10px;width:4px;background:repeating-linear-gradient(0deg,#fff 0 5px,#111 5px 10px);opacity:.5}
+.nrow{display:flex;align-items:center;gap:12px;margin:12px 0}
+.nrow input{flex:1;accent-color:var(--cyan);height:28px}
+.nbig{font-family:var(--mono);font-size:1.25rem;font-weight:800;color:var(--yellow);min-width:8.5ch}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.vs button{font-family:var(--mono);font-size:1.3rem;font-weight:800;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:16px 6px}
+.vs button small{display:block;font:600 .75rem system-ui;color:var(--muted);margin-top:4px}
+.vs button.right{border-color:var(--green);background:rgba(94,242,160,.15)}
+.vs button.wrong{border-color:var(--red);background:rgba(255,107,107,.12)}
+.cmp{margin:8px 0}
+.cmp .r{display:flex;align-items:center;gap:8px;margin:4px 0;font-family:var(--mono);font-size:.85rem}
+.cmp .r b{width:58px}
+.cmp .bar{height:12px;border-radius:6px;background:var(--c);width:0;transition:width 1s ease}
+.pc{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.pc h4{margin:0;font-family:var(--mono)}
+.pc .spec{color:var(--muted);font-size:.85rem}
+.pc .time{font-family:var(--mono);font-size:1.3rem;font-weight:800;min-height:1.5em;margin-top:4px}
+.pc.win{border-color:var(--green)}
+
+/* score card */
+.scard{text-align:center;background:linear-gradient(160deg,#2a2f73,#3b1d57);border:2px solid var(--yellow);border-radius:22px;padding:24px 18px;margin:16px 0;position:relative;overflow:hidden}
+.scard .badge{font-size:3rem;line-height:1}
+.scard .title{font-family:var(--mono);font-weight:800;color:var(--yellow);font-size:1.2rem;margin:6px 0}
+.scard .nm{font-size:1.5rem;font-weight:800}
+.scard .tot{font-family:var(--mono);font-size:3.2rem;font-weight:900;color:var(--cyan);line-height:1.1;margin:8px 0}
+.scard .tot small{font-size:1rem;color:var(--muted)}
+.scard table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.92rem}
+.scard td{padding:6px 4px;border-top:1px solid rgba(255,255,255,.12);text-align:left}
+.scard td:last-child{text-align:right;font-family:var(--mono);font-weight:700}
+.scard .stamp{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-top:10px}
+
+/* podium */
+textarea{width:100%;min-height:200px;font:15px/1.6 var(--mono);background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:24px 0 10px}
+.pod{flex:1;max-width:160px;text-align:center}
+.pod .blk{border-radius:12px 12px 0 0;display:grid;place-items:center;font-family:var(--mono);font-weight:900;font-size:2rem;color:#071022}
+.pod .pn{font-weight:800;margin-bottom:4px;word-break:break-word}
+.pod .ps{font-family:var(--mono);color:var(--muted);font-size:.9rem;margin-bottom:4px}
+.lb{list-style:none;padding:0;margin:0}
+.lb li{display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;font-size:1.05rem}
+.lb li:nth-child(odd){background:var(--panel2)}
+.lb li b{font-family:var(--mono);color:var(--muted);margin-right:10px}
+body.wide .wrap{max-width:900px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="hbar">
+      <span class="brand">ALGORITHM <b>ARENA</b></span>
+      <span class="who" id="who"></span>
+      <span class="pill" id="pill">0</span>
+    </div>
+    <div class="steps" id="steps"><span></span><span></span><span></span><span></span></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- START -->
+<section class="screen" id="start">
+  <div class="hero">
+    <div class="eyebrow">Design &amp; Analysis of Algorithms · Day 1</div>
+    <h1>Algorithm<span>Arena</span></h1>
+    <p class="lead">Three rounds, about 40 minutes. Learn what an algorithm is, how to write one precisely, and why some algorithms get slow so quickly. Every round starts with a short lesson, so you don't need to remember anything beforehand.</p>
+  </div>
+  <div class="panel">
+    <ul class="map">
+      <li style="--c:var(--yellow)"><span class="n">R1</span><div><b>Human Robot</b><small>Find the broken step in each recipe · 100 pts</small></div></li>
+      <li style="--c:var(--green)"><span class="n">R2</span><div><b>Card Sort</b><small>Sort cards like a computer, then rebuild its code · 60 pts</small></div></li>
+      <li style="--c:var(--cyan)"><span class="n">R3</span><div><b>Function Race</b><small>Predict which algorithm gets slow first · 70 pts</small></div></li>
+    </ul>
+  </div>
+  <label for="nameIn" style="font-weight:700">Your name</label>
+  <input type="text" id="nameIn" maxlength="30" autocomplete="off" placeholder="Type your name" style="margin-top:6px">
+  <button class="btn" id="startBtn" disabled>Start playing →</button>
+  <p class="ref" style="text-align:center;margin-top:10px">Points are highest on your first try. Retries still earn something.</p>
+  <button class="teacherlink" id="toPodium">Teacher: open the class podium</button>
+</section>
+
+<!-- R1 LEARN -->
+<section class="screen" id="r1learn">
+  <div class="eyebrow">Round 1 · Definition of an algorithm</div>
+  <h2>Human Robot</h2>
+  <div class="panel learn">
+    <span class="tag">LEARN FIRST</span>
+    <h3>What is an algorithm?</h3>
+    <p>An <b>algorithm</b> is a well-defined list of steps that takes some <b>input</b> and turns it into an <b>output</b>. A recipe is an algorithm for a cook, and a program is an algorithm for a computer.</p>
+    <p>A computer is like a <b>robot</b>: it follows each step <i>exactly</i>, never guesses, and never fills in gaps. So a good algorithm must have these properties:</p>
+    <div class="gl">
+      <b>Input</b><span>It clearly says what it starts with.</span>
+      <b>Output</b><span>It gives back at least one result.</span>
+      <b>Definiteness</b><span>Every step is clear, with only one meaning.</span>
+      <b>Finiteness</b><span>It always stops eventually.</span>
+      <b>Effectiveness</b><span>Every step is simple enough to actually do.</span>
+      <b>Correctness</b><span>It gives the right answer for <i>every</i> possible input.</span>
+    </div>
+  </div>
+  <div class="panel">
+    <b>How to play:</b> each recipe has <b>one broken step</b>. Tap the broken step, then tap the property it breaks. 10 points for each part on your first try.
+  </div>
+  <button class="btn" data-next="r1">I'm ready →</button>
+</section>
+
+<!-- R1 PLAY -->
+<section class="screen" id="r1">
+  <div class="eyebrow">Round 1 · Human Robot</div>
+  <div class="panel">
+    <span class="counter" id="r1count"></span>
+    <h3 id="r1title"></h3>
+    <div class="robotIn" id="r1in"></div>
+    <ol class="stepsList" id="r1steps"></ol>
+    <div id="r1propBox" style="display:none">
+      <b>Which property does that step break?</b>
+      <div class="chips" id="r1props"></div>
+    </div>
+    <div class="feedback" id="r1fb"></div>
+    <div class="explain" id="r1why"></div>
+  </div>
+  <details class="panel" style="padding:12px 16px"><summary style="cursor:pointer;color:var(--yellow);font-weight:700">Need a reminder of the properties?</summary>
+    <div class="gl" style="margin-top:10px">
+      <b>Input</b><span>says what it starts with</span><b>Output</b><span>gives back a result</span><b>Definiteness</b><span>every step is clear</span><b>Finiteness</b><span>always stops</span><b>Effectiveness</b><span>every step is doable</span><b>Correctness</b><span>right for every input</span>
+    </div>
+  </details>
+  <button class="btn" id="r1next" disabled>Next recipe →</button>
+</section>
+
+<!-- R2 LEARN -->
+<section class="screen" id="r2learn">
+  <div class="eyebrow">Round 2 · Algorithm specification</div>
+  <h2>Card Sort</h2>
+  <div class="panel learn">
+    <span class="tag">LEARN FIRST</span>
+    <h3>Sorting like a card player</h3>
+    <p>When you're dealt cards, you pick them up one by one and slide each new card into the right place in your hand. Computer scientists call this <b>insertion sort</b>.</p>
+    <p>The card you're holding is called the <b>key</b>. To find its place, you <b>compare</b> it with the cards in your hand, from right to left, until you find a smaller one. A computer can only compare two things at a time, so counting <b>comparisons</b> tells us how much work the algorithm does.</p>
+    <h3 style="margin-top:14px">Reading pseudocode</h3>
+    <p>Algorithms are written in <b>pseudocode</b>: steps that look like code but are meant for humans to read.</p>
+    <div class="gl">
+      <b class="code">A[j]</b><span>the card at position j (positions start at 1)</span>
+      <b class="code">A.length</b><span>how many cards there are</span>
+      <b class="code"><span class="kw">for</span> j = 2 <span class="kw">to</span> …</b><span>repeat for j = 2, 3, 4, … up to the end</span>
+      <b class="code"><span class="kw">while</span> …</b><span>keep repeating as long as the condition is true</span>
+      <b class="code">x = y</b><span>put the value y into x</span>
+    </div>
+  </div>
+  <button class="btn" data-next="r2sort">Deal my cards →</button>
+</section>
+
+<!-- R2 SORT -->
+<section class="screen" id="r2sort">
+  <div class="eyebrow">Round 2 · Part A of 3</div>
+  <h2>Sort the hand</h2>
+  <p class="lead">Tap the <b>gap</b> where the yellow key card belongs. You start with 30 points and lose 3 for every wrong gap.</p>
+  <div class="table">
+    <div class="toprow">
+      <div><div class="zl">Key</div><div id="keyZone" style="min-height:66px;display:flex;align-items:center;gap:10px"></div></div>
+      <div style="text-align:right"><div class="zl">On the table</div><div class="pile" id="pile"></div></div>
+    </div>
+    <div class="zl" style="margin-top:8px">Sorted hand · tap a gap</div>
+    <div class="hand" id="hand"></div>
+    <div class="inv" id="inv"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sComp">0</b><span>Comparisons</span></div>
+    <div class="stat"><b id="sShift">0</b><span>Cards moved</span></div>
+    <div class="stat"><b id="sMiss">0</b><span>Wrong gaps</span></div>
+  </div>
+  <div class="feedback" id="r2fb"></div>
+  <div id="practice" style="display:none">
+    <div class="explain show" id="practiceMsg"></div>
+    <div class="btnrow">
+      <button class="btn alt" id="dealBest">Try best case</button>
+      <button class="btn alt" id="dealWorst">Try worst case</button>
+    </div>
+    <p class="ref">Practice deals are for fun and don't change your score.</p>
+  </div>
+  <button class="btn" id="r2sortNext" data-next="r2inv" disabled>Continue →</button>
+</section>
+
+<!-- R2 INVARIANT -->
+<section class="screen" id="r2inv">
+  <div class="eyebrow">Round 2 · Part B of 3</div>
+  <h2>What never changes?</h2>
+  <div class="panel">
+    <p style="font-weight:600">Think back to your sort. At <i>every</i> moment, which statement was <b>always</b> true?</p>
+    <div class="mcq" id="invQ"></div>
+    <div class="feedback" id="invFb"></div>
+    <div class="explain" id="invWhy">That's called a <b>loop invariant</b>: something that stays true every time the loop repeats. It's how we <i>prove</i> an algorithm is correct. It holds at the start (one card is always sorted), each insertion keeps it true, and when the loop ends, the "sorted hand" is the whole array.</div>
+  </div>
+  <button class="btn" id="invNext" data-next="r2spec" disabled>Continue →</button>
+</section>
+
+<!-- R2 SPEC -->
+<section class="screen" id="r2spec">
+  <div class="eyebrow">Round 2 · Part C of 3</div>
+  <h2>Rebuild the code</h2>
+  <p class="lead">Here are the steps you just did, written as <b>INSERTION-SORT</b> pseudocode, but shuffled. Use ▲ ▼ to put them in order. Tap <b>?</b> to see what a line means in card language.</p>
+  <ol class="ro-list" id="spec"></ol>
+  <button class="btn" id="specCheck">Check my order</button>
+  <div class="feedback" id="specFb"></div>
+  <div class="explain" id="specWhy">The indentation is back! In pseudocode, <b>indentation shows which steps belong inside a loop</b>. Lines 2–8 repeat for every card, and lines 6–7 repeat while bigger cards are being moved right. Writing an algorithm this precisely is called <b>algorithm specification</b>.</div>
+  <button class="btn" id="specNext" data-next="r3learn" disabled>On to Round 3 →</button>
+</section>
+
+<!-- R3 LEARN -->
+<section class="screen" id="r3learn">
+  <div class="eyebrow">Round 3 · Growth of functions</div>
+  <h2>Function Race</h2>
+  <div class="panel learn">
+    <span class="tag">LEARN FIRST</span>
+    <h3>Counting steps</h3>
+    <p>We describe an algorithm's speed by how many <b>steps</b> it needs for an input of size <b>n</b> (for example, n cards). If it needs n² steps, then 10 cards take 100 steps and 1,000 cards take 1,000,000 steps.</p>
+    <h3 style="margin-top:14px">The runners</h3>
+    <div class="gl">
+      <b class="code">n</b><span>one step per item</span>
+      <b class="code">100n</b><span>100 steps per item</span>
+      <b class="code">n²</b><span>n × n: compare every item with every other</span>
+      <b class="code">2ⁿ</b><span>2 × 2 × 2 … (n times): doubles with every extra item</span>
+      <b class="code">lg n</b><span>how many times you can <b>halve</b> n until you reach 1</span>
+      <b class="code">n lg n</b><span>n × lg n</span>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Try it: what is lg n?</h3>
+    <p>Tap a number to watch it get halved until it reaches 1.</p>
+    <div class="btnrow">
+      <button class="btn alt" data-halve="16">16</button>
+      <button class="btn alt" data-halve="1024">1,024</button>
+      <button class="btn alt" data-halve="1048576">1 million</button>
+    </div>
+    <div class="halve" id="halve"></div>
+    <div class="big" id="halveRes"></div>
+    <p class="ref">So lg n grows <i>very</i> slowly: the lg of a million is only about 20.</p>
+  </div>
+  <button class="btn" data-next="r3race">To the race track →</button>
+</section>
+
+<!-- R3 RACE -->
+<section class="screen" id="r3race">
+  <div class="eyebrow">Round 3 · Part A of 3</div>
+  <h2>Watch the race</h2>
+  <p class="lead">Drag the slider to make <b>n</b> bigger. Each runner's distance is the number of steps it needs. Every tick on the track is <b>10,000×</b> bigger than the one before it.</p>
+  <div class="nrow"><span class="nbig" id="nLabel">n = 1</span><input type="range" id="nSlider" min="0" value="0" aria-label="input size n"></div>
+  <div class="track" id="track"><div class="finish"></div><div class="axis" id="axis"></div></div>
+  <div class="feedback" id="raceFb" style="color:var(--muted);font-weight:600">Drag n up to at least 1,000 to unlock the next part.</div>
+  <button class="btn" id="raceNext" data-next="r3pred" disabled>I've seen the race →</button>
+</section>
+
+<!-- R3 PREDICT -->
+<section class="screen" id="r3pred">
+  <div class="eyebrow">Round 3 · Part B of 3</div>
+  <h2>Predict the leader</h2>
+  <div class="panel">
+    <span class="counter" id="pCount"></span>
+    <p style="font-size:1.1rem;margin-top:0">At <b class="big" id="pN"></b>, which one needs <b>more</b> steps?</p>
+    <div class="vs" id="pVs"></div>
+    <p class="ref" id="pHint"></p>
+    <div class="feedback" id="pFb"></div>
+    <div class="cmp" id="pCmp"></div>
+    <div class="explain" id="pWhy"></div>
+  </div>
+  <button class="btn" id="pNext" disabled>Next →</button>
+</section>
+
+<!-- R3 DUEL -->
+<section class="screen" id="r3duel">
+  <div class="eyebrow">Round 3 · Part C of 3</div>
+  <h2>Computer Duel</h2>
+  <div class="pc" style="--c:var(--cyan)"><h4 style="color:var(--cyan)">Computer A · the fast one</h4><div class="spec">Does 10 billion steps per second, but uses insertion sort: about <b>2n²</b> steps.</div></div>
+  <div class="pc" style="--c:var(--pink)"><h4 style="color:var(--pink)">Computer B · the slow one</h4><div class="spec">1000× slower (10 million steps per second), but uses merge sort: about <b>50 n lg n</b> steps.</div></div>
+  <div class="panel">
+    <span class="counter" id="dCount"></span>
+    <p style="font-size:1.05rem;margin-top:0">They both sort <b class="big" id="dN"></b> numbers. Who finishes first?</p>
+    <div class="vs" id="dVs"><button data-w="A">A<small>fast computer</small></button><button data-w="B">B<small>smart algorithm</small></button></div>
+    <div class="feedback" id="dFb"></div>
+    <div id="dRes" style="display:none">
+      <div class="pc" id="dA" style="--c:var(--cyan)"><h4>A</h4><div class="time" id="tA"></div></div>
+      <div class="pc" id="dB" style="--c:var(--pink)"><h4>B</h4><div class="time" id="tB"></div></div>
+    </div>
+    <div class="explain" id="dWhy"></div>
+  </div>
+  <button class="btn" id="dNext" disabled>Next →</button>
+  <p class="ref" style="margin-top:12px">Example from Cormen et al., <i>Introduction to Algorithms</i>, §1.2.</p>
+</section>
+
+<!-- END -->
+<section class="screen" id="end">
+  <div class="scard" id="scard">
+    <div class="badge" id="badge"></div>
+    <div class="title" id="btitle"></div>
+    <div class="nm" id="sName"></div>
+    <div class="tot"><span id="sTot"></span><small> / <span id="sMax"></span></small></div>
+    <table>
+      <tr><td>Round 1 · Human Robot</td><td id="sc1"></td></tr>
+      <tr><td>Round 2 · Card Sort</td><td id="sc2"></td></tr>
+      <tr><td>Round 3 · Function Race</td><td id="sc3"></td></tr>
+    </table>
+    <div class="stamp" id="stamp"></div>
+  </div>
+  <div class="panel" style="text-align:center"><b>Show this screen to your teacher.</b></div>
+  <div class="panel">
+    <h3>What you learned today</h3>
+    <ul style="margin:0;padding-left:1.2em;color:var(--muted)">
+      <li>An <b>algorithm</b> takes input to output in clear, finite, doable steps, and it must be correct for every input.</li>
+      <li><b>Specifying</b> it precisely (pseudocode, loop invariants) lets anyone, or any computer, follow it and lets us prove it works.</li>
+      <li>For large <b>n</b>, how fast the step count <b>grows</b> matters more than constants or hardware speed. Next class we'll give this a name: <b>asymptotic notation</b>.</li>
+    </ul>
+  </div>
+  <button class="btn alt" id="again">Start over with a new name</button>
+</section>
+
+<!-- PODIUM (teacher) -->
+<section class="screen" id="podium">
+  <div class="eyebrow">Teacher view · put this on the projector</div>
+  <h2>Class Podium</h2>
+  <p class="lead">Type one student per line as <code>Name, score</code>, then tap <b>Show podium</b>.</p>
+  <textarea id="podIn" placeholder="Ayesha, 210&#10;Priya, 195&#10;Fatima, 230"></textarea>
+  <button class="btn pink" id="podGo">Show podium 🏆</button>
+  <div id="podOut"></div>
+  <button class="teacherlink" id="podBack">← Back to the game</button>
+</section>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const COLORS=["#4de1ff","#ff5fa2","#ffd54a","#5ef2a0","#b18cff","#ff9f5a"];
+const MAX={r1:100,r2:60,r3:70};
+const ROUND_OF={start:-1,r1learn:0,r1:0,r2learn:1,r2sort:1,r2inv:1,r2spec:1,r3learn:2,r3race:2,r3pred:2,r3duel:2,end:3,podium:-1};
+
+/* ---------- state ---------- */
+const fresh=()=>({name:"",scores:{r1:0,r2:0,r3:0},done:{},screen:"start",r1i:0,pi:0,di:0,t0:0,t1:0});
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem("arena-day1"));if(s&&s.scores)S=Object.assign(fresh(),s)}catch(e){}
+function save(){try{localStorage.setItem("arena-day1",JSON.stringify(S))}catch(e){}}
+const total=()=>S.scores.r1+S.scores.r2+S.scores.r3;
+
+function award(round,pts,key,el){
+  if(S.done[key]!==undefined)return;
+  S.done[key]=pts;S.scores[round]+=pts;save();
+  const p=$("#pill");p.textContent=total();p.classList.add("bump");setTimeout(()=>p.classList.remove("bump"),220);
+  if(pts>0){
+    const r=(el||p).getBoundingClientRect(),f=document.createElement("div");f.className="float";f.textContent="+"+pts;
+    f.style.left=Math.min(window.innerWidth-70,r.left+r.width/2-20)+"px";f.style.top=(r.top-10)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1200);
+  }
+}
+const tryPts=(attempts,ladder)=>ladder[Math.min(attempts,ladder.length-1)];
+function confetti(n){for(let k=0;k<n;k++){const c=document.createElement("i");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=COLORS[k%COLORS.length];
+  c.style.animationDuration=(1.3+Math.random()*1.4)+"s";c.style.animationDelay=(Math.random()*.3)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3300)}}
+
+/* ---------- navigation ---------- */
+const INIT={r1:initR1,r2sort:()=>deal("random",false),r2inv:initInv,r2spec:initSpec,r3race:initRace,r3pred:initPred,r3duel:initDuel,end:initEnd};
+function show(id,noInit){
+  if(id!=="podium"){S.screen=id;save()}
+  $$(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+  document.body.classList.toggle("wide",id==="podium");
+  const r=ROUND_OF[id];
+  $$("#steps span").forEach((s,i)=>{s.className=i<r?"done":i===r?"on":""});
+  $("#who").textContent=S.name;$("#pill").textContent=total();
+  $("header").style.display=id==="podium"?"none":"";
+  if(!noInit&&INIT[id])INIT[id]();
+  window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-next]");if(b&&!b.disabled)show(b.dataset.next)});
+
+/* ---------- start ---------- */
+const nameIn=$("#nameIn");
+nameIn.addEventListener("input",()=>{$("#startBtn").disabled=nameIn.value.trim().length<2});
+nameIn.addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("#startBtn").disabled)$("#startBtn").click()});
+$("#startBtn").onclick=()=>{S=fresh();S.name=nameIn.value.trim();S.t0=Date.now();save();show("r1learn")};
+$("#again").onclick=()=>{S=fresh();save();nameIn.value="";$("#startBtn").disabled=true;show("start")};
+$("#toPodium").onclick=()=>show("podium");
+$("#podBack").onclick=()=>show(S.name&&S.screen!=="start"?S.screen:"start");
+
+/* ================= ROUND 1 ================= */
+const PROPS=["Input","Output","Definiteness","Finiteness","Effectiveness","Correctness"];
+const SCEN=[
+ {t:"Make a cup of chai",in:"Input: water, tea leaves, milk, sugar.",steps:["Boil 1 cup of water with 1 teaspoon of tea leaves.","Add some sugar.","Add ½ cup of milk and boil for 2 minutes.","Strain into a cup and serve."],bug:1,prop:"Definiteness",
+  why:"How much is “some” sugar? A pinch? Half the jar? Two robots would make two different teas. Each step must be <b>clear, with only one meaning</b>."},
+ {t:"Find the smallest card",in:"Input: a row of 8 face-down cards.",steps:["Turn over the first card and call it “smallest”.","Turn over the next card.","If it is lower than “smallest”, call it “smallest” instead.","Go back to step 2.","Announce the “smallest” card."],bug:3,prop:"Finiteness",
+  why:"Step 4 <b>always</b> sends the robot back to step 2, even after the last card. It never reaches step 5 and never stops. It needed “if there are no cards left, go to step 5”."},
+ {t:"Average attendance",in:"Input: attendance counts for 30 days.",steps:["Add up the 30 attendance counts.","Divide the total by 30.","Think about the result."],bug:2,prop:"Output",
+  why:"The robot calculates the average and then keeps it to itself! An algorithm must <b>give back a result</b>. The step should be “Write down / announce the result”."},
+ {t:"Choose the class representative",in:"Input: the names of 40 students.",steps:["Write each student's name on a chit.","Instantly know which student will make the best representative.","Announce that student's name."],bug:1,prop:"Effectiveness",
+  why:"Nobody, human or computer, can “instantly know the best”. Every step must be <b>simple enough to actually do</b>, for example “pick the student with the most votes”."},
+ {t:"Find the highest mark",in:"Input: a list of marks. With negative marking, some marks can be below zero.",steps:["Set max = 0.","Go through each mark m: if m > max, set max = m.","Announce max."],bug:0,prop:"Correctness",
+  why:"Try the marks −3, −7, −1. The right answer is −1, but the robot announces 0, which isn't even in the list! It works for some inputs but not <b>every</b> input. Fix: start with max = the first mark."}
+];
+let r1Stage=0,r1Att=0;
+function initR1(){
+  if(S.r1i>=SCEN.length){show("r2learn");return}
+  const s=SCEN[S.r1i];r1Stage=0;r1Att=0;
+  $("#r1count").textContent="Recipe "+(S.r1i+1)+" / "+SCEN.length;
+  $("#r1title").textContent=s.t;$("#r1in").textContent=s.in;
+  const ol=$("#r1steps");ol.innerHTML="";
+  s.steps.forEach((t,i)=>{const li=document.createElement("li"),b=document.createElement("button");b.textContent=t;b.onclick=()=>r1Step(i,b);li.appendChild(b);ol.appendChild(li)});
+  $("#r1propBox").style.display="none";
+  const ch=$("#r1props");ch.innerHTML="";
+  PROPS.forEach(p=>{const b=document.createElement("button");b.textContent=p;b.onclick=()=>r1Prop(p,b);ch.appendChild(b)});
+  $("#r1fb").textContent="Tap the step where the robot would get stuck or go wrong.";$("#r1fb").className="feedback";
+  $("#r1why").classList.remove("show");$("#r1next").disabled=true;
+  $("#r1next").textContent=S.r1i===SCEN.length-1?"Finish Round 1 →":"Next recipe →";
+}
+function r1Step(i,b){
+  if(r1Stage!==0)return;const s=SCEN[S.r1i];
+  if(i===s.bug){b.classList.add("right");$$("#r1steps button").forEach(x=>x.disabled=true);r1Stage=1;
+    award("r1",tryPts(r1Att,[10,5,2]),"r1s"+S.r1i,b);r1Att=0;
+    $("#r1fb").textContent="Found it! Now: which property does it break?";$("#r1fb").className="feedback ok";$("#r1propBox").style.display="block";
+    setTimeout(()=>$("#r1propBox").scrollIntoView({behavior:"smooth",block:"center"}),150)}
+  else{r1Att++;b.classList.remove("wrong");void b.offsetWidth;b.classList.add("wrong");$("#r1fb").textContent="A robot could follow that step fine. Look again.";$("#r1fb").className="feedback bad"}
+}
+function r1Prop(p,b){
+  if(r1Stage!==1)return;const s=SCEN[S.r1i];
+  if(p===s.prop){b.classList.add("right");$$("#r1props button").forEach(x=>x.disabled=true);r1Stage=2;
+    award("r1",tryPts(r1Att,[10,5,2]),"r1p"+S.r1i,b);
+    $("#r1fb").textContent="Correct: it breaks "+s.prop+".";$("#r1fb").className="feedback ok";
+    $("#r1why").innerHTML=s.why;$("#r1why").classList.add("show");$("#r1next").disabled=false;confetti(18)}
+  else{r1Att++;b.classList.add("wrong");b.disabled=true;$("#r1fb").textContent="Not "+p+". Try another.";$("#r1fb").className="feedback bad"}
+}
+$("#r1next").onclick=()=>{S.r1i++;save();if(S.r1i>=SCEN.length)show("r2learn");else initR1()};
+
+/* ================= ROUND 2 ================= */
+const RANK=["","A","2","3","4","5","6","7","8","9","10","J","Q","K"],SUITS=["♠","♥","♦","♣"],N=6;
+let deck=[],j=1,comps=0,shifts=0,miss=0,done=false,practice=false;
+function cardHTML(c,cls){const red=c.s==="♥"||c.s==="♦";return'<div class="card '+(red?"red ":"")+(cls||"")+'"><span class="r">'+RANK[c.v]+'</span><span class="s">'+c.s+'</span></div>'}
+function deal(kind,prac){
+  if(!prac&&S.done.r2sort!==undefined){prac=true;kind=kind||"random"}
+  practice=prac;
+  let vals=shuffle([1,2,3,4,5,6,7,8,9,10,11,12,13]).slice(0,N);
+  if(kind==="best")vals.sort((a,b)=>a-b);if(kind==="worst")vals.sort((a,b)=>b-a);
+  deck=vals.map(v=>({v,s:SUITS[Math.floor(Math.random()*4)]}));
+  j=1;comps=0;shifts=0;miss=0;done=false;
+  $("#r2fb").textContent=kind==="best"?"Best case: the cards are already in order. Guess the comparison count before you start!":kind==="worst"?"Worst case: the cards are in reverse order. Guess the comparison count before you start!":"Your first card is already a sorted hand of one. Place the key!";
+  $("#r2fb").className="feedback";
+  $("#practice").style.display=S.done.r2sort!==undefined?"block":"none";
+  if(S.done.r2sort!==undefined)$("#practiceMsg").innerHTML="Your score for this part: <b>"+S.done.r2sort+" / 30</b>. Want to explore? Try the best and worst cases and compare their comparison counts.";
+  $("#r2sortNext").disabled=S.done.r2sort===undefined;
+  renderHand(-1);
+}
+function renderHand(np){
+  const hand=$("#hand");hand.innerHTML="";
+  if(!done){
+    for(let p=0;p<=j;p++){
+      const sl=document.createElement("button");sl.className="slot";sl.setAttribute("aria-label","insert at position "+(p+1));sl.onclick=()=>place(p,sl);hand.appendChild(sl);
+      if(p<j){const w=document.createElement("div");w.innerHTML=cardHTML(deck[p],p===np?"new":"");hand.appendChild(w.firstChild)}
+    }
+    $("#keyZone").innerHTML=cardHTML(deck[j],"key")+'<span class="ref">key = A['+(j+1)+']</span>';
+    $("#pile").innerHTML=deck.slice(j+1).map(()=>'<div class="card back"></div>').join("");
+    $("#inv").textContent="A[1.."+j+"] is sorted ✓";
+  }else{
+    deck.forEach((c,p)=>{const w=document.createElement("div");w.innerHTML=cardHTML(c,p===np?"new":"");w.firstChild.style.margin="0 3px";hand.appendChild(w.firstChild)});
+    $("#keyZone").innerHTML='<span class="ref">All placed!</span>';$("#pile").innerHTML="";
+    $("#inv").textContent="A[1.."+N+"] is sorted ✓ (the whole array)";
+  }
+  $("#sComp").textContent=comps;$("#sShift").textContent=shifts;$("#sMiss").textContent=miss;
+}
+function place(p,slot){
+  if(done)return;
+  const key=deck[j].v,pre=deck.slice(0,j);
+  const ok=(p===0||pre[p-1].v<=key)&&(p===j||pre[p].v>=key);
+  if(!ok){miss++;slot.classList.remove("bad");void slot.offsetWidth;slot.classList.add("bad");$("#sMiss").textContent=miss;
+    $("#r2fb").textContent="Oops, that would make the hand unsorted.";$("#r2fb").className="feedback bad";return}
+  const g=pre.filter(c=>c.v>key).length;shifts+=g;comps+=g+(g<j?1:0);
+  const c=deck.splice(j,1)[0];deck.splice(p,0,c);j++;
+  if(j>=N){done=true;
+    const msg="Sorted with <b>"+comps+"</b> comparisons. For 6 cards, the best case needs 5 and the worst case needs 15.";
+    if(!practice&&S.done.r2sort===undefined){const pts=Math.max(10,30-3*miss);award("r2",pts,"r2sort",$("#hand"));
+      $("#r2fb").innerHTML=msg+" You earned <b>"+pts+"</b> points.";$("#r2sortNext").disabled=false;
+      $("#practice").style.display="block";$("#practiceMsg").innerHTML="Before you continue, try the best and worst cases and compare their comparison counts. These practice deals are just for fun.";}
+    else $("#r2fb").innerHTML=msg;
+    $("#r2fb").className="feedback ok";confetti(26);
+  }else{$("#r2fb").textContent=g?g+" card"+(g>1?"s":"")+" moved right to make room.":"Already in place: just 1 comparison.";$("#r2fb").className="feedback"}
+  renderHand(p);
+}
+$("#dealBest").onclick=()=>deal("best",true);$("#dealWorst").onclick=()=>deal("worst",true);
+
+const INV=[{t:"The cards in my sorted hand were in order.",ok:true},{t:"The key was the smallest card.",ok:false},{t:"The cards still on the table were in order.",ok:false},{t:"My hand always held the biggest cards.",ok:false}];
+let invAtt=0;
+function initInv(){
+  invAtt=0;const box=$("#invQ");box.innerHTML="";const done=S.done.r2inv!==undefined;
+  shuffle(INV).forEach(o=>{const b=document.createElement("button");b.textContent=o.t;
+    if(done){b.disabled=true;if(o.ok)b.classList.add("right")}
+    b.onclick=()=>{if(o.ok){b.classList.add("right");$$("#invQ button").forEach(x=>x.disabled=true);award("r2",tryPts(invAtt,[10,5,2]),"r2inv",b);
+        $("#invFb").textContent="Yes!";$("#invFb").className="feedback ok";$("#invWhy").classList.add("show");$("#invNext").disabled=false;confetti(16)}
+      else{invAtt++;b.classList.add("wrong");b.disabled=true;$("#invFb").textContent="Not always true. Think again.";$("#invFb").className="feedback bad"}};
+    box.appendChild(b)});
+  $("#invFb").textContent="";$("#invWhy").classList.toggle("show",done);$("#invNext").disabled=!done;
+}
+
+const K=s=>'<span class="kw">'+s+'</span>';
+const SPEC=[
+ {id:0,ind:0,html:K("for")+" j = 2 "+K("to")+" A.length",hint:"Repeat for each card, from the 2nd card to the last."},
+ {id:1,ind:1,html:"key = A[j]",hint:"Pick up card number j: this is the key."},
+ {id:2,ind:1,html:"i = j − 1",hint:"Point at the card just to the left of the key."},
+ {id:3,ind:1,html:K("while")+" i > 0 "+K("and")+" A[i] > key",hint:"As long as there IS a card there and it is bigger than the key…"},
+ {id:4,ind:2,html:"A[i + 1] = A[i]",hint:"…slide that bigger card one place to the right…"},
+ {id:5,ind:2,html:"i = i − 1",hint:"…and move your pointer one card further left."},
+ {id:6,ind:1,html:"A[i + 1] = key",hint:"Drop the key into the gap you made."}
+];
+let order=[],specAtt=0,marks=null;
+const specValid=o=>{const s=o.map(x=>x.id).join(",");return s==="0,1,2,3,4,5,6"||s==="0,2,1,3,4,5,6"};
+function initSpec(){
+  specAtt=0;marks=null;
+  if(S.done.r2spec!==undefined){order=SPEC.slice();marks=order.map(()=>true);$("#spec").classList.add("solved");$("#specNext").disabled=false;$("#specCheck").disabled=true;$("#specWhy").classList.add("show");$("#specFb").textContent="Solved!";$("#specFb").className="feedback ok"}
+  else{do{order=shuffle(SPEC)}while(specValid(order));$("#spec").classList.remove("solved");$("#specNext").disabled=true;$("#specCheck").disabled=false;$("#specWhy").classList.remove("show");$("#specFb").textContent=""}
+  renderSpec();
+}
+function renderSpec(){
+  const el=$("#spec");el.innerHTML="";const solved=el.classList.contains("solved");
+  order.forEach((it,i)=>{
+    const li=document.createElement("li");li.className="ro"+(marks?(marks[i]?" ok":" bad"):"");li.style.setProperty("--ind",it.ind);
+    li.innerHTML='<div class="main"><span class="txt">'+it.html+'</span><span class="ctrl"><button class="hintb" aria-label="what does this line mean">?</button><button data-m="-1" aria-label="move up">▲</button><button data-m="1" aria-label="move down">▼</button></span></div><div class="hint">'+it.hint+'</div>';
+    const [h,up,dn]=li.querySelectorAll("button");
+    h.onclick=()=>li.classList.toggle("showhint");
+    up.disabled=solved||i===0;dn.disabled=solved||i===order.length-1;
+    [up,dn].forEach(b=>b.onclick=()=>{const k=i+ +b.dataset.m;[order[i],order[k]]=[order[k],order[i]];marks=null;renderSpec()});
+    el.appendChild(li);
+  });
+}
+$("#specCheck").onclick=()=>{
+  if(specValid(order)){marks=order.map(()=>true);$("#spec").classList.add("solved");renderSpec();
+    award("r2",tryPts(specAtt,[20,15,10]),"r2spec",$("#specCheck"));
+    $("#specFb").textContent="Perfect order!";$("#specFb").className="feedback ok";$("#specWhy").classList.add("show");$("#specNext").disabled=false;$("#specCheck").disabled=true;confetti(30)}
+  else{specAtt++;
+    marks=order.map((x,i)=>x.id===i||(i===1&&x.id===2&&order[2].id===1)||(i===2&&x.id===1&&order[1].id===2));renderSpec();
+    const c=marks.filter(Boolean).length;
+    $("#specFb").textContent=c+" of 7 lines are in the right place (green). Tap ? on a line if you're stuck.";$("#specFb").className="feedback bad"}
+};
+
+/* ================= ROUND 3 ================= */
+$$("[data-halve]").forEach(b=>b.onclick=()=>{
+  let n=+b.dataset.halve;const box=$("#halve");box.innerHTML="";let k=0,html="";
+  const seq=[n];while(n>1){n=n/2;seq.push(n)}
+  seq.forEach((v,i)=>{if(i)html+='<span class="ar" style="animation-delay:'+(i*0.12)+'s">→</span>';html+='<span class="h'+(i===seq.length-1?" last":"")+'" style="animation-delay:'+(i*0.12)+'s">'+v.toLocaleString("en-US")+'</span>'});
+  box.innerHTML=html;k=seq.length-1;
+  $("#halveRes").textContent="lg "+(+b.dataset.halve).toLocaleString("en-US")+" = "+k+" (halved "+k+" times)";
+});
+
+const lg=Math.log2,l10=Math.log10;
+const FUNCS=[
+ {lab:"lg n",L:n=>n<=1?-Infinity:l10(lg(n)),v:n=>n<=1?0:lg(n)},
+ {lab:"n",L:n=>l10(n),v:n=>n},
+ {lab:"100n",L:n=>2+l10(n),v:n=>100*n},
+ {lab:"n lg n",L:n=>n<=1?-Infinity:l10(n)+l10(lg(n)),v:n=>n<=1?0:n*lg(n)},
+ {lab:"n²",L:n=>2*l10(n),v:n=>n*n},
+ {lab:"2ⁿ",L:n=>n*l10(2),v:n=>Math.pow(2,n)}
+];
+const RC=["#5ef2a0","#4de1ff","#9fb4ff","#b18cff","#ffd54a","#ff5fa2"];
+const NS=[1,2,3,4,5,8,10,16,20,32,50,64,100,256,1000,10000,100000,1000000];
+const MAXL=16;
+function fmtV(L){
+  if(L===-Infinity)return"0";
+  if(L<6){const v=Math.pow(10,L);return v<10?(Math.round(v*10)/10).toString():Math.round(v).toLocaleString("en-US")}
+  let e=Math.floor(L),m=Math.pow(10,L-e);if(m>=9.95){m=1;e++}return m.toFixed(1)+"×10<sup>"+e+"</sup>";
+}
+let raceBuilt=false;
+function initRace(){
+  if(!raceBuilt){
+    const tr=$("#track");
+    FUNCS.forEach((f,i)=>{const lane=document.createElement("div");lane.className="lane";lane.innerHTML='<span class="lab" style="color:'+RC[i]+'">'+f.lab+'</span><div class="run"><div class="runner" style="--c:'+RC[i]+'"><span class="dot"></span><span class="val"></span></div></div>';tr.insertBefore(lane,tr.querySelector(".finish"))});
+    [0,4,8,12,16].forEach(e=>{const s=document.createElement("span");s.style.left=(e/MAXL*100)+"%";s.innerHTML="10<sup>"+e+"</sup>";$("#axis").appendChild(s)});
+    const sl=$("#nSlider");sl.max=NS.length-1;sl.oninput=updateRace;raceBuilt=true;
+  }
+  if(S.done.race){$("#raceNext").disabled=false;$("#raceFb").textContent="Keep exploring, or continue when you're ready."}
+  updateRace();
+}
+function updateRace(){
+  const n=NS[+$("#nSlider").value];$("#nLabel").textContent="n = "+n.toLocaleString("en-US");
+  $$("#track .lane").forEach((lane,i)=>{
+    const L=FUNCS[i].L(n),r=lane.querySelector(".runner"),off=L>MAXL,pct=L===-Infinity?0:Math.min(100,Math.max(0,L/MAXL*100));
+    r.style.left=pct+"%";r.classList.toggle("flip",pct>55);
+    r.querySelector(".dot").textContent=off?"🚀":"";r.querySelector(".val").innerHTML=off?"off the track!":fmtV(L);
+  });
+  if(n>=1000&&!S.done.race){S.done.race=true;save();$("#raceNext").disabled=false;$("#raceFb").innerHTML="🚀 Did you see 2ⁿ fly off the track? It passed 10<sup>16</sup> steps before n even reached 64. Continue when you're ready.";$("#raceFb").style.color="var(--green)"}
+}
+
+const PRED=[
+ {n:16,a:0,b:1,hint:"Hint: use the halving trick from the lesson.",why:"lg 16 = 4 (16 → 8 → 4 → 2 → 1), but n = 16. Halving shrinks things fast, which is why lg n algorithms (like binary search) are super fast."},
+ {n:10,a:2,b:4,hint:"Hint: work out both: 100 × 10 and 10 × 10.",why:"100n = 1,000, but n² = 100. For small n, the big constant 100 makes 100n the slower one."},
+ {n:1000,a:2,b:4,hint:"Same pair, much bigger n…",why:"Now n² = 1,000,000 beats 100n = 100,000! They tie at n = 100, and after that n² stays ahead forever. <b>For big inputs, the shape of the function matters more than the constant.</b>"},
+ {n:20,a:4,b:5,hint:"Hint: 2¹⁰ = 1,024, so 2²⁰ = 1,024 × 1,024.",why:"n² = 400, while 2²⁰ = 1,048,576. Doubling with every extra item explodes. Algorithms that need 2ⁿ steps are hopeless for large n."},
+ {n:1000000,a:2,b:3,hint:"Hint: lg of a million ≈ 20.",why:"Surprise! 100n = 100,000,000, while n lg n ≈ 1,000,000 × 20 = 20,000,000. 100n is still the slower one at a million. n lg n only overtakes when lg n > 100, at n > 2¹⁰⁰. It does grow faster <i>eventually</i>, but “eventually” can be very far away."}
+];
+function initPred(){
+  if(S.pi>=PRED.length){show("r3duel");return}
+  const p=PRED[S.pi],answered=S.done["p"+S.pi]!==undefined;
+  $("#pCount").textContent=(S.pi+1)+" / "+PRED.length;
+  $("#pN").textContent="n = "+p.n.toLocaleString("en-US");$("#pHint").textContent=p.hint;
+  const box=$("#pVs");box.innerHTML="";
+  [p.a,p.b].forEach(k=>{const b=document.createElement("button");b.innerHTML=FUNCS[k].lab;b.dataset.k=k;b.onclick=()=>predPick(k,b);box.appendChild(b)});
+  $("#pFb").textContent="";$("#pCmp").innerHTML="";$("#pWhy").classList.remove("show");$("#pNext").disabled=true;
+  $("#pNext").textContent=S.pi===PRED.length-1?"On to the Computer Duel →":"Next →";
+  if(answered)predPick(null,null);
+}
+function predPick(k,btn){
+  const p=PRED[S.pi],va=FUNCS[p.a].v(p.n),vb=FUNCS[p.b].v(p.n),win=va>vb?p.a:p.b;
+  if(k!==null){const ok=k===win;award("r3",ok?10:0,"p"+S.pi,btn);$("#pFb").textContent=ok?"Correct!":"Not this time.";$("#pFb").className="feedback "+(ok?"ok":"bad");if(ok)confetti(16)}
+  else $("#pFb").textContent="";
+  $$("#pVs button").forEach(b=>{b.disabled=true;if(+b.dataset.k===win)b.classList.add("right");else if(b===btn)b.classList.add("wrong")});
+  const mx=Math.max(va,vb),fmt=v=>v>=1e7?fmtV(l10(v)):Math.round(v).toLocaleString("en-US");
+  $("#pCmp").innerHTML=[p.a,p.b].map(i=>{const v=FUNCS[i].v(p.n);return'<div class="r" style="--c:'+RC[i]+'"><b style="color:'+RC[i]+'">'+FUNCS[i].lab+'</b><div style="flex:1"><div class="bar" data-w="'+Math.max(1.5,v/mx*100)+'"></div></div><span>'+fmt(v)+'</span></div>'}).join("");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$$("#pCmp .bar").forEach(b=>b.style.width=b.dataset.w+"%")));
+  $("#pWhy").innerHTML=p.why;$("#pWhy").classList.add("show");$("#pNext").disabled=false;
+}
+$("#pNext").onclick=()=>{S.pi++;save();if(S.pi>=PRED.length)show("r3duel");else initPred()};
+
+const DUEL=[{n:1000,label:"1,000"},{n:10000000,label:"10 million"}];
+function fmtT(s){if(s<1)return(s*1000).toFixed(s<0.01?2:0)+" milliseconds";if(s<60)return s.toFixed(1)+" seconds";if(s<3600)return(s/60).toFixed(1)+" minutes";return(s/3600).toFixed(1)+" hours"}
+function initDuel(){
+  if(S.di>=DUEL.length){show("end");return}
+  const d=DUEL[S.di];$("#dCount").textContent=(S.di+1)+" / "+DUEL.length;$("#dN").textContent=d.label;
+  $$("#dVs button").forEach(b=>{b.disabled=false;b.className="";b.onclick=()=>duelPick(b.dataset.w,b)});
+  $("#dFb").textContent="";$("#dRes").style.display="none";$("#dWhy").classList.remove("show");$("#dNext").disabled=true;
+  $("#dNext").textContent=S.di===DUEL.length-1?"See my score card 🏆":"Next →";
+  if(S.done["d"+S.di]!==undefined)duelPick(null,null);
+}
+function duelPick(w,btn){
+  const n=DUEL[S.di].n,A=2*n*n/1e10,B=50*n*lg(n)/1e7,win=A<B?"A":"B";
+  if(w){const ok=w===win;award("r3",ok?10:0,"d"+S.di,btn);$("#dFb").textContent=ok?"Correct!":"Not this time.";$("#dFb").className="feedback "+(ok?"ok":"bad");if(ok)confetti(20)}
+  $$("#dVs button").forEach(b=>{b.disabled=true;if(b.dataset.w===win)b.classList.add("right");else if(b===btn)b.classList.add("wrong")});
+  $("#tA").textContent=fmtT(A);$("#tB").textContent=fmtT(B);$("#dA").classList.toggle("win",A<B);$("#dB").classList.toggle("win",B<A);$("#dRes").style.display="block";
+  $("#dWhy").innerHTML=win==="A"?"With only 1,000 numbers, the fast hardware wins: A finishes in a fraction of a millisecond. For small inputs, the clever algorithm doesn't have time to pay off."
+    :"Computer B wins, even though its hardware is <b>1000× slower</b>! A needs about 5.6 hours; B needs about 19 minutes. As n grows, n lg n grows far more slowly than n², so <b>a better algorithm beats faster hardware</b>.";
+  $("#dWhy").classList.add("show");$("#dNext").disabled=false;
+}
+$("#dNext").onclick=()=>{S.di++;save();if(S.di>=DUEL.length)show("end");else initDuel()};
+
+/* ================= END ================= */
+function initEnd(){
+  if(!S.t1){S.t1=Date.now();save()}
+  const t=total(),mx=MAX.r1+MAX.r2+MAX.r3,pct=t/mx;
+  const tier=pct>=.9?["🏆","Arena Champion"]:pct>=.75?["🥇","Algorithm Ace"]:pct>=.55?["🥈","Step Master"]:["🌱","Rising Coder"];
+  $("#badge").textContent=tier[0];$("#btitle").textContent=tier[1];
+  $("#sName").textContent=S.name||"Player";$("#sTot").textContent=t;$("#sMax").textContent=mx;
+  $("#sc1").textContent=S.scores.r1+" / "+MAX.r1;$("#sc2").textContent=S.scores.r2+" / "+MAX.r2;$("#sc3").textContent=S.scores.r3+" / "+MAX.r3;
+  const mins=S.t0?Math.max(1,Math.round((S.t1-S.t0)/60000)):0,d=new Date(S.t1||Date.now());
+  $("#stamp").textContent=(mins?"Finished in "+mins+" min · ":"")+d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+" "+d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+  confetti(70);
+}
+
+/* ================= PODIUM ================= */
+try{const p=localStorage.getItem("arena-podium");if(p)$("#podIn").value=p}catch(e){}
+$("#podGo").onclick=()=>{
+  const raw=$("#podIn").value;try{localStorage.setItem("arena-podium",raw)}catch(e){}
+  const rows=raw.split(/\n/).map(l=>{const m=l.match(/^\s*(.+?)\s*[,\t:-]\s*(\d+)\s*$/);return m?{n:m[1],s:+m[2]}:null}).filter(Boolean).sort((a,b)=>b.s-a.s);
+  if(!rows.length){$("#podOut").innerHTML='<p class="bad">Couldn\'t read any lines. Use the format: Name, score</p>';return}
+  const top=[rows[1],rows[0],rows[2]],hs=[120,170,90],cols=["#c9d3e6","#ffd54a","#e3a06b"],pl=[2,1,3];
+  let h='<div class="podium">'+top.map((r,i)=>r?'<div class="pod"><div class="pn">'+esc(r.n)+'</div><div class="ps">'+r.s+' pts</div><div class="blk" style="height:'+hs[i]+'px;background:'+cols[i]+'">'+pl[i]+'</div></div>':'<div class="pod"></div>').join("")+'</div>';
+  h+='<div class="panel"><ol class="lb">'+rows.map((r,i)=>'<li><span><b>'+(i+1)+'.</b>'+esc(r.n)+'</span><span style="font-family:var(--mono);font-weight:800">'+r.s+'</span></li>').join("")+'</ol></div>';
+  $("#podOut").innerHTML=h;confetti(90);
+};
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* ---------- boot ---------- */
+window.addEventListener("hashchange",()=>{if(location.hash==="#teacher"||location.hash==="#podium")show("podium")});
+if(location.hash==="#teacher"||location.hash==="#podium")show("podium");
+else if(S.name&&S.screen&&S.screen!=="podium"&&S.screen!=="start")show(S.screen);
+else show("start");
+})();
+</script>
+</body>
+</html>
