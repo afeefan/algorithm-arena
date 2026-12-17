@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1124">
+<title>Algorithm Arena · Day 2</title>
+<meta name="description" content="Day 2 of Algorithm Arena: learn logarithms from scratch with Byte the robot, then the computer duel, pseudocode, tracing, counting steps and asymptotic notation.">
+<style>
+
+:root{
+  --bg:#0e1124;--panel:#171b38;--panel2:#20264d;--line:#30376e;--ink:#eef0ff;--muted:#a6aedb;
+  --cyan:#4de1ff;--pink:#ff5fa2;--yellow:#ffd54a;--green:#5ef2a0;--red:#ff6b6b;--violet:#b18cff;--orange:#ff9f5a;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 10% -5%,#262d6e 0,transparent 50%),radial-gradient(circle at 110% 10%,#3d1c52 0,transparent 45%);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+h1,h2,h3{font-family:var(--mono);line-height:1.2;margin:0 0 .5em}
+h2{font-size:1.35rem}
+h3{font-size:1.05rem;color:var(--cyan)}
+p{margin:.35em 0 .8em}
+sup{font-size:.7em}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(14,17,36,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:10px;padding:10px 0 8px}
+.brand{font-family:var(--mono);font-weight:800;letter-spacing:.05em;font-size:.95rem;white-space:nowrap}
+.brand b{color:var(--pink)}
+.who{margin-left:auto;font-size:.85rem;color:var(--muted);max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-family:var(--mono);font-weight:800;background:var(--yellow);color:#1b1503;border-radius:999px;padding:3px 12px;font-size:.95rem;transition:transform .2s}
+.pill.bump{transform:scale(1.2)}
+.steps{display:flex;gap:6px;padding-bottom:10px}
+.steps span{flex:1;height:6px;border-radius:3px;background:var(--panel2);position:relative;overflow:hidden}
+.steps span.on{background:var(--cyan)}
+.steps span.done{background:var(--green)}
+
+/* screens */
+.screen{display:none;padding:20px 0 90px}
+.screen.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--pink);margin-bottom:4px}
+.lead{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.btn{display:block;width:100%;background:var(--cyan);color:#071022;border:0;border-radius:12px;padding:13px 18px;font-weight:800;font-size:1.02rem;margin-top:14px}
+.btn:disabled{opacity:.35}
+.btn.alt{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.pink{background:var(--pink);color:#1a0612}
+.btnrow{display:flex;gap:8px}
+.btnrow .btn{margin-top:8px;font-size:.9rem;padding:10px}
+.feedback{min-height:1.4em;margin:10px 0 0;font-weight:700}
+.ok{color:var(--green)}.bad{color:var(--red)}
+.explain{background:var(--panel2);border-left:4px solid var(--cyan);border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0;display:none;font-size:.95rem}
+.explain.show{display:block;animation:fade .3s}
+.ref{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.learn{border-color:var(--yellow);background:linear-gradient(180deg,rgba(255,213,74,.08),transparent 60%),var(--panel)}
+.learn h3{color:var(--yellow)}
+.learn .tag{display:inline-block;font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;background:var(--yellow);color:#1b1503;border-radius:6px;padding:2px 8px;margin-bottom:8px;font-weight:800}
+code,.code{font-family:var(--mono);background:var(--panel2);border-radius:6px;padding:1px 6px;font-size:.92em}
+.kw{color:var(--pink);font-weight:700}
+.counter{font-family:var(--mono);color:var(--muted);font-size:.8rem;float:right}
+.float{position:fixed;z-index:60;font-family:var(--mono);font-weight:900;font-size:1.6rem;color:var(--yellow);pointer-events:none;animation:rise 1.1s ease-out forwards;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+@keyframes rise{to{transform:translateY(-70px);opacity:0}}
+.confetti{position:fixed;top:-20px;width:9px;height:13px;z-index:99;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* start */
+.hero h1{font-size:clamp(2.4rem,11vw,3.4rem);line-height:1;margin:.2em 0 .3em}
+.hero h1 span{color:var(--cyan);display:block}
+input[type=text]{width:100%;font:inherit;font-size:1.1rem;background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+input[type=text]:focus{border-color:var(--cyan)}
+.map{list-style:none;padding:0;margin:0}
+.map li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.map li:last-child{border:0}
+.map .n{font-family:var(--mono);font-weight:800;color:var(--c);min-width:2.2em}
+.map small{display:block;color:var(--muted)}
+.teacherlink{display:block;text-align:center;margin-top:22px;color:var(--muted);font-size:.85rem;background:none;border:0;text-decoration:underline;width:100%}
+
+/* glossary */
+.gl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.93rem}
+.gl b{color:var(--yellow)}
+.gl span{color:var(--muted)}
+
+/* R1 */
+.stepsList{list-style:none;padding:0;margin:10px 0;counter-reset:s}
+.stepsList li{counter-increment:s}
+.stepsList button{width:100%;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 12px 10px 46px;margin:6px 0;position:relative;font-size:.98rem}
+.stepsList button::before{content:counter(s);position:absolute;left:10px;top:9px;width:24px;height:24px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.stepsList button.right{border-color:var(--green);background:rgba(94,242,160,.13)}
+.stepsList button.wrong{border-color:var(--red);background:rgba(255,107,107,.12);animation:shake .35s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button{background:transparent;border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.95rem}
+.chips button.right{background:var(--green);color:#071022;border-color:var(--green)}
+.chips button.wrong{border-color:var(--red);color:var(--red);opacity:.6}
+.robotIn{color:var(--muted);font-size:.92rem}
+
+/* R2 cards */
+.table{background:radial-gradient(ellipse at center,#1d5a46 0,#123b2f 75%);border:1px solid #2c7a5f;border-radius:16px;padding:12px}
+.zl{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:#bfe9d7;margin:4px 0}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hand{display:flex;flex-wrap:wrap;align-items:center;min-height:74px;row-gap:6px}
+.pile{display:flex;padding-right:22px}
+.pile .card{margin-right:-22px}
+.card{--cw:min(44px,11vw);width:var(--cw);height:calc(var(--cw)*1.42);background:#fdfdfd;color:#16182b;border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.35);position:relative;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;flex:none}
+.card.red{color:#d0213b}
+.card .s{font-size:1.25rem}
+.card .r{position:absolute;top:2px;left:4px;font-weight:700;font-size:.78rem;line-height:1}
+.card.back{background:repeating-linear-gradient(45deg,#3b4bb8 0 5px,#2f3d9e 5px 10px);border:2px solid #fff}
+.card.key{outline:3px solid var(--yellow);transform:translateY(-3px)}
+.card.new{animation:pop .4s}
+@keyframes pop{from{transform:scale(.5);opacity:.3}to{transform:none;opacity:1}}
+.slot{width:16px;height:calc(min(44px,11vw)*1.42);margin:0 2px;border:2px dashed rgba(255,255,255,.35);border-radius:6px;background:transparent;padding:0;flex:none}
+.slot:active,.slot:hover{border-color:var(--yellow);background:rgba(255,213,74,.25)}
+.slot.bad{border-color:var(--red);background:rgba(255,107,107,.35);animation:shake .35s}
+.inv{font-family:var(--mono);font-size:.75rem;color:#d7fbe9;border-top:2px solid var(--green);display:inline-block;padding-top:3px;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--panel2);border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font-family:var(--mono);font-size:1.35rem;color:var(--cyan)}
+.stat span{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+/* reorder */
+.ro-list{list-style:none;padding:0;margin:10px 0}
+.ro{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:6px 8px;margin:6px 0}
+.ro .main{display:flex;align-items:center;gap:8px}
+.ro .txt{flex:1;font-family:var(--mono);font-size:.92rem}
+.solved .ro .txt{padding-left:calc(var(--ind,0)*1.3em)}
+.ro .ctrl{display:flex;gap:4px}
+.ro .ctrl button{background:var(--panel);border:1px solid var(--line);border-radius:8px;width:36px;height:34px;padding:0;font-size:.85rem}
+.ro .ctrl button:disabled{opacity:.3}
+.ro .hintb{width:30px!important;color:var(--yellow)}
+.ro .hint{display:none;color:var(--yellow);font-size:.85rem;padding:4px 2px 2px 4px}
+.ro.showhint .hint{display:block}
+.ro.ok{border-color:var(--green);background:rgba(94,242,160,.1)}
+.ro.bad{border-color:var(--red);background:rgba(255,107,107,.1)}
+
+/* MCQ */
+.mcq button{display:block;width:100%;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:11px 14px;margin:7px 0}
+.mcq button.right{border-color:var(--green);background:rgba(94,242,160,.13)}
+.mcq button.wrong{border-color:var(--red);opacity:.6;animation:shake .35s}
+
+/* R3 */
+.halve{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;min-height:44px}
+.halve .h{font-family:var(--mono);font-weight:800;background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:6px 10px;animation:pop .35s both}
+.halve .ar{color:var(--muted);animation:pop .35s both}
+.halve .h.last{border-color:var(--green);color:var(--green)}
+.big{font-family:var(--mono);font-size:1.15rem;font-weight:800;color:var(--yellow)}
+.track{position:relative;background:var(--panel2);border-radius:14px;padding:8px 10px 26px;overflow:hidden}
+.lane{height:40px;border-bottom:1px dashed var(--line);display:flex;align-items:center}
+.lane.hl{background:rgba(255,213,74,.12)}
+.lane .lab{width:58px;font-family:var(--mono);font-weight:800;font-size:.85rem;flex:none}
+.lane .run{position:relative;flex:1;height:100%}
+.runner{position:absolute;top:50%;left:0;transform:translate(-10px,-50%);transition:left .9s cubic-bezier(.3,1.3,.5,1);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.runner .dot{width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);flex:none;display:grid;place-items:center;font-size:.7rem}
+.runner .val{font-family:var(--mono);font-size:.7rem;background:rgba(14,17,36,.88);padding:1px 5px;border-radius:5px}
+.runner.flip{flex-direction:row-reverse;transform:translate(calc(-100% + 10px),-50%)}
+.axis{position:absolute;left:68px;right:10px;bottom:5px;height:16px;font-family:var(--mono);font-size:.62rem;color:var(--muted)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.finish{position:absolute;top:8px;bottom:24px;right:10px;width:4px;background:repeating-linear-gradient(0deg,#fff 0 5px,#111 5px 10px);opacity:.5}
+.nrow{display:flex;align-items:center;gap:12px;margin:12px 0}
+.nrow input{flex:1;accent-color:var(--cyan);height:28px}
+.nbig{font-family:var(--mono);font-size:1.25rem;font-weight:800;color:var(--yellow);min-width:8.5ch}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.vs button{font-family:var(--mono);font-size:1.3rem;font-weight:800;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:16px 6px}
+.vs button small{display:block;font:600 .75rem system-ui;color:var(--muted);margin-top:4px}
+.vs button.right{border-color:var(--green);background:rgba(94,242,160,.15)}
+.vs button.wrong{border-color:var(--red);background:rgba(255,107,107,.12)}
+.cmp{margin:8px 0}
+.cmp .r{display:flex;align-items:center;gap:8px;margin:4px 0;font-family:var(--mono);font-size:.85rem}
+.cmp .r b{width:58px}
+.cmp .bar{height:12px;border-radius:6px;background:var(--c);width:0;transition:width 1s ease}
+.pc{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.pc h4{margin:0;font-family:var(--mono)}
+.pc .spec{color:var(--muted);font-size:.85rem}
+.pc .time{font-family:var(--mono);font-size:1.3rem;font-weight:800;min-height:1.5em;margin-top:4px}
+.pc.win{border-color:var(--green)}
+
+/* score card */
+.scard{text-align:center;background:linear-gradient(160deg,#2a2f73,#3b1d57);border:2px solid var(--yellow);border-radius:22px;padding:24px 18px;margin:16px 0;position:relative;overflow:hidden}
+.scard .badge{font-size:3rem;line-height:1}
+.scard .title{font-family:var(--mono);font-weight:800;color:var(--yellow);font-size:1.2rem;margin:6px 0}
+.scard .nm{font-size:1.5rem;font-weight:800}
+.scard .tot{font-family:var(--mono);font-size:3.2rem;font-weight:900;color:var(--cyan);line-height:1.1;margin:8px 0}
+.scard .tot small{font-size:1rem;color:var(--muted)}
+.scard table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.92rem}
+.scard td{padding:6px 4px;border-top:1px solid rgba(255,255,255,.12);text-align:left}
+.scard td:last-child{text-align:right;font-family:var(--mono);font-weight:700}
+.scard .stamp{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-top:10px}
+
+/* podium */
+textarea{width:100%;min-height:200px;font:15px/1.6 var(--mono);background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:24px 0 10px}
+.pod{flex:1;max-width:160px;text-align:center}
+.pod .blk{border-radius:12px 12px 0 0;display:grid;place-items:center;font-family:var(--mono);font-weight:900;font-size:2rem;color:#071022}
+.pod .pn{font-weight:800;margin-bottom:4px;word-break:break-word}
+.pod .ps{font-family:var(--mono);color:var(--muted);font-size:.9rem;margin-bottom:4px}
+.lb{list-style:none;padding:0;margin:0}
+.lb li{display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;font-size:1.05rem}
+.lb li:nth-child(odd){background:var(--panel2)}
+.lb li b{font-family:var(--mono);color:var(--muted);margin-right:10px}
+body.wide .wrap{max-width:900px}
+
+/* =================== Day 2: 3D additions =================== */
+body::before{content:"";position:fixed;left:-50%;right:-50%;bottom:-10vh;height:55vh;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(77,225,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(77,225,255,.18) 1px,transparent 1px);
+  background-size:48px 48px;transform:perspective(420px) rotateX(62deg);transform-origin:bottom;animation:grid 6s linear infinite;
+  -webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);mask-image:linear-gradient(to top,#000 10%,transparent 85%)}
+@keyframes grid{to{background-position:0 48px}}
+
+/* ---- robot ---- */
+.stage{perspective:520px;width:96px;height:150px;flex:none;position:relative}
+.robo{position:absolute;inset:0;transform-style:preserve-3d;animation:idle 5s ease-in-out infinite}
+@keyframes idle{0%,100%{transform:rotateX(-10deg) rotateY(-28deg) translateY(0)}50%{transform:rotateX(-10deg) rotateY(28deg) translateY(-7px)}}
+.cube{position:absolute;transform-style:preserve-3d}
+.cube .fc{position:absolute;inset:0;border-radius:10px;border:2px solid rgba(255,255,255,.25)}
+.head{width:64px;height:58px;left:16px;top:22px}
+.body{width:52px;height:48px;left:22px;top:88px}
+.head .fc{background:linear-gradient(160deg,#c9d4ff,#7f8fd9)}
+.body .fc{background:linear-gradient(160deg,#9fb0f4,#5d6cc0)}
+.head .front{transform:translateZ(30px)}.head .back{transform:rotateY(180deg) translateZ(30px)}
+.head .right{width:60px;transform:rotateY(90deg) translateZ(34px);left:2px}.head .left{width:60px;transform:rotateY(-90deg) translateZ(30px);left:2px}
+.head .top{height:60px;transform:rotateX(90deg) translateZ(29px);top:-1px}.head .bottom{height:60px;transform:rotateX(-90deg) translateZ(29px);top:-1px}
+.body .front{transform:translateZ(24px)}.body .back{transform:rotateY(180deg) translateZ(24px)}
+.body .right{width:48px;transform:rotateY(90deg) translateZ(26px);left:2px}.body .left{width:48px;transform:rotateY(-90deg) translateZ(22px);left:2px}
+.body .top{height:48px;transform:rotateX(90deg) translateZ(24px)}.body .bottom{height:48px;transform:rotateX(-90deg) translateZ(24px)}
+.head .front{background:linear-gradient(160deg,#e2e8ff,#9aa8ec);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.visor{width:46px;height:20px;background:#0e1124;border-radius:10px;display:flex;justify-content:space-around;align-items:center;padding:0 6px;box-shadow:inset 0 0 8px rgba(77,225,255,.6)}
+.eye{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:blink 4s infinite}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+.mouth{width:18px;height:4px;border-radius:3px;background:#0e1124}
+.robo.talk .mouth{animation:talk .18s infinite alternate}
+@keyframes talk{to{height:9px;width:14px}}
+.chest{width:16px;height:16px;border-radius:50%;background:var(--yellow);box-shadow:0 0 12px var(--yellow);margin:14px auto 0;animation:pulseC 1.6s infinite}
+@keyframes pulseC{50%{opacity:.45}}
+.ant{position:absolute;left:46px;top:0;width:4px;height:22px;background:#9aa8ec;transform:translateZ(0)}
+.ant::after{content:"";position:absolute;left:-5px;top:-8px;width:14px;height:14px;border-radius:50%;background:var(--pink);box-shadow:0 0 12px var(--pink);animation:pulseC 1s infinite}
+.arm{position:absolute;top:92px;width:12px;height:40px;border-radius:6px;background:linear-gradient(#9fb0f4,#5d6cc0);transform-origin:50% 4px}
+.arm.l{left:6px;transform:rotate(14deg) translateZ(4px)}.arm.r{right:6px;transform:rotate(-14deg) translateZ(4px)}
+.robo.talk .arm.r{animation:wave .5s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-14deg)}to{transform:rotate(-70deg)}}
+.robo.happy{animation:hop .7s ease}
+@keyframes hop{0%{transform:rotateX(-10deg) rotateY(0) translateY(0)}35%{transform:rotateX(-10deg) rotateY(180deg) translateY(-26px)}70%{transform:rotateX(-10deg) rotateY(360deg) translateY(0)}100%{transform:rotateX(-10deg) rotateY(360deg)}}
+.robo.happy .eye{border-radius:10px 10px 0 0;height:5px;background:var(--green);box-shadow:0 0 8px var(--green)}
+.robo.sad{animation:nope .5s ease}
+@keyframes nope{0%,100%{transform:rotateX(-10deg) rotateY(0)}25%{transform:rotateX(-10deg) rotateY(-35deg)}75%{transform:rotateX(-10deg) rotateY(35deg)}}
+.robo.sad .eye{background:var(--red);box-shadow:0 0 8px var(--red)}
+.shadow{position:absolute;left:18px;bottom:-4px;width:60px;height:12px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(4px)}
+.botrow{display:flex;align-items:center;gap:10px}
+.bubble{position:relative;flex:1;background:#f4f6ff;color:#151833;border-radius:16px;padding:10px 14px;font-weight:600;font-size:.98rem;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:pop .35s}
+.bubble::before{content:"";position:absolute;left:-9px;top:22px;border:9px solid transparent;border-right-color:#f4f6ff;border-left:0}
+.mini .stage{transform:scale(.62);transform-origin:left center;width:60px;height:96px}
+.mini .stage .robo{width:96px;height:150px;top:-27px}
+.mini .bubble{font-size:.9rem;padding:8px 12px}
+
+/* ---- chalkboard ---- */
+.boardwrap{perspective:900px;margin:14px 0}
+.chalk{background:radial-gradient(ellipse at 30% 20%,#2f5f4d,#1c3d31 70%);border:8px solid #7a5534;border-radius:12px;padding:14px 16px;min-height:140px;
+  transform:rotateX(9deg);transform-origin:bottom;box-shadow:0 18px 30px rgba(0,0,0,.45),inset 0 0 30px rgba(0,0,0,.35);animation:boardIn .55s ease}
+@keyframes boardIn{from{transform:rotateX(70deg);opacity:0}to{transform:rotateX(9deg);opacity:1}}
+.chalk .ln{font-family:"Comic Sans MS","Chalkboard SE",var(--mono);color:#f2f7ef;font-size:1.02rem;line-height:1.5;margin:3px 0;
+  clip-path:inset(0 100% 0 0);animation:write .9s steps(28,end) forwards;text-shadow:0 0 1px rgba(255,255,255,.6)}
+.chalk .ln.key{color:var(--yellow);font-weight:700}
+.chalk .ln.ok{color:var(--green)}
+@keyframes write{to{clip-path:inset(0 0 0 0)}}
+.lessonnav{display:flex;gap:8px}
+.lessonnav .btn{margin-top:8px}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:10px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--cyan)}
+
+/* ---- widgets ---- */
+.widget{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;animation:fade .4s}
+.foldscene{height:150px;perspective:700px;display:flex;align-items:center;justify-content:center}
+.stack{position:relative;width:130px;height:90px;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-32deg);transition:all .4s}
+.sheet{position:absolute;inset:0;border-radius:6px;background:linear-gradient(135deg,#fffdf4,#e9e2c8);border:1px solid #c8bf9f;box-shadow:0 1px 0 #b9b08f}
+.sheet.new{animation:drop .4s}
+@keyframes drop{from{transform:translateZ(60px) rotateY(-90deg);opacity:0}}
+.wstat{text-align:center;font-family:var(--mono);font-weight:800;font-size:1.05rem;margin:6px 0}
+.wstat b{color:var(--yellow)}
+.ptable{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:4px;font-family:var(--mono);font-size:.95rem}
+.ptable div{background:var(--panel2);border-radius:6px;padding:4px 8px;opacity:0;animation:flipRow .45s forwards}
+.ptable div.hd{background:transparent;color:var(--muted);font-size:.75rem;opacity:1;animation:none}
+.ptable div.star{background:rgba(255,213,74,.2);color:var(--yellow);font-weight:800}
+@keyframes flipRow{from{opacity:0;transform:perspective(400px) rotateX(-90deg)}to{opacity:1;transform:none}}
+.tower{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:10px;perspective:500px}
+.tower i{flex:1;background:linear-gradient(180deg,var(--cyan),#2a6fd6);border-radius:4px 4px 0 0;transform:rotateX(18deg);transform-origin:bottom;animation:grow .6s both}
+@keyframes grow{from{height:0!important}}
+.numline{position:relative;height:70px;margin:12px 8px 0}
+.numline .axis{position:absolute;left:0;right:0;top:30px;height:4px;background:var(--line);border-radius:2px}
+.numline .tick{position:absolute;top:18px;transform:translateX(-50%);text-align:center;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.numline .tick b{display:block;width:3px;height:28px;margin:0 auto 4px;background:var(--muted)}
+.numline .mark{position:absolute;top:4px;transform:translateX(-50%);font-family:var(--mono);font-weight:800;color:var(--yellow);text-align:center;animation:pop .5s}
+.numline .mark b{display:block;width:14px;height:14px;margin:4px auto 0;border-radius:50%;background:var(--yellow);box-shadow:0 0 10px var(--yellow)}
+.calcrow{display:flex;gap:8px;align-items:center}
+.calcrow input{flex:1;font:inherit;font-size:1.1rem;background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+.calcout{font-family:var(--mono);font-size:.95rem;line-height:1.7;margin-top:8px}
+.calcout .ok{color:var(--green)}
+.racebars .r{margin:8px 0}.racebars .b{height:16px;border-radius:8px;width:0;transition:width 1.4s cubic-bezier(.3,1.2,.5,1)}
+
+/* ---- topics menu ---- */
+.topbtn{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:.82rem;font-weight:700;white-space:nowrap}
+.menu{position:fixed;inset:0;background:rgba(5,7,20,.78);backdrop-filter:blur(4px);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:64px 14px;overflow:auto}
+.menu.on{display:flex}
+.sheet2{max-width:560px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;animation:flipIn .45s}
+.topic{display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:7px 0;box-shadow:0 4px 0 rgba(0,0,0,.3);transition:transform .08s}
+.topic:active{transform:translateY(3px)}
+.topic .n{font-family:var(--mono);font-weight:900;color:var(--c);font-size:1.2rem;min-width:1.4em;text-align:center}
+.topic small{display:block;color:var(--muted);font-size:.8rem}
+.topic.cur{border-color:var(--cyan)}
+.who{max-width:24vw}
+/* ---- 3D polish ---- */
+.flipin{animation:flipIn .55s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes flipIn{from{transform:perspective(900px) rotateY(-75deg);opacity:0}to{transform:none;opacity:1}}
+.btn{box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.mcq button{box-shadow:0 4px 0 rgba(0,0,0,.3);transition:transform .08s}
+.mcq button:active:not(:disabled){transform:translateY(3px)}
+.scard{animation:spinIn 1.1s cubic-bezier(.2,.8,.3,1.1);transform-style:preserve-3d}
+@keyframes spinIn{from{transform:perspective(900px) rotateY(-540deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
+.qtext{font-size:1.08rem;font-weight:600;margin:4px 0 10px}
+pre.code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.55;overflow-x:auto;margin:8px 0 12px;white-space:pre}
+.arr{display:inline-flex;gap:4px;flex-wrap:wrap}
+.arr span{font-family:var(--mono);font-weight:800;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.95rem}
+.mcq button .arr span{background:var(--bg)}
+.picks{display:flex;justify-content:center;gap:12px;margin:10px 0;perspective:500px}
+.pick{width:84px;height:84px;border-radius:16px;background:var(--panel2);border:3px solid var(--line);font-family:Georgia,serif;font-size:2.3rem;font-weight:700;transition:transform .3s}
+.pick small{display:block;font:600 .62rem system-ui;margin-top:-4px}
+.pick.sel{background:var(--yellow);color:#1b1503;border-color:var(--yellow);transform:rotateY(360deg) translateY(-4px)}
+.pick.correct{box-shadow:0 0 0 4px var(--green)}
+.statement{font-family:var(--mono);font-size:1.25rem;text-align:center;margin:12px 0 6px;line-height:1.5}
+.statement .f{color:var(--cyan)}.statement .g{color:var(--pink)}
+.blank{display:inline-block;min-width:2.6em;border-bottom:3px solid var(--yellow);color:var(--yellow)}
+.timer{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--yellow),var(--red));width:100%}
+.sandbox input[type=range]{width:100%;accent-color:var(--cyan)}
+.bar{height:14px;border-radius:7px;transition:width .5s ease;min-width:4px}
+.slidetag{display:inline-block;font-family:var(--mono);font-size:.7rem;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--muted);margin-left:6px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}.chalk .ln{clip-path:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="hbar">
+      <span class="brand">ARENA <b>DAY 2</b></span>
+      <button class="topbtn" id="menuBtn" style="display:none">☰ Topics</button><span class="who" id="who"></span>
+      <span class="pill" id="pill">0</span>
+    </div>
+    <div class="steps" id="steps"></div>
+  </div>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-label="Topics"><div class="sheet2"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Jump to a topic</h3><button class="topbtn" id="menuClose">✕ Close</button></div><div id="menuList"></div></div></div>
+<main class="wrap">
+
+<section class="screen" id="start">
+  <div class="botrow" style="margin-top:6px"><div class="stage" id="startBot" aria-hidden="true"><div class="shadow"></div><div class="robo"><div class="ant"></div><div class="cube head"><div class="fc front"><div class="visor"><span class="eye"></span><span class="eye"></span></div><div class="mouth"></div></div><div class="fc back"></div><div class="fc left"></div><div class="fc right"></div><div class="fc top"></div><div class="fc bottom"></div></div><div class="cube body"><div class="fc front"><div class="chest"></div></div><div class="fc back"></div><div class="fc left"></div><div class="fc right"></div><div class="fc top"></div><div class="fc bottom"></div></div><div class="arm l"></div><div class="arm r"></div></div></div><div class="bubble">Hi, I'm <b>Byte</b>! Today I'll teach you my favourite superpower, logarithms, and then we race computers.</div></div>
+  <div class="hero">
+    <div class="eyebrow">Design &amp; Analysis of Algorithms · Day 2</div>
+    <h1>Algorithm<span>Arena II</span></h1>
+  </div>
+  <div class="panel"><div id="roundMap"></div><p class="ref" id="mapHint" style="margin:8px 0 0">Type your name, then tap any topic to jump straight to it, or press Start to go in order.</p></div>
+  <label for="nameIn" style="font-weight:700">Your name</label>
+  <input type="text" id="nameIn" maxlength="30" autocomplete="off" placeholder="Type your name" style="margin-top:6px">
+  <button class="btn" id="startBtn" disabled>Start playing →</button>
+  <p class="ref" style="text-align:center;margin-top:10px">Each round begins with Byte's lesson. Most points on your first try.</p>
+  <button class="teacherlink" id="toPodium">Teacher: open the class podium</button>
+</section>
+
+<section class="screen" id="lesson">
+  <div class="eyebrow" id="lEyebrow"></div>
+  <h2 id="lTitle"></h2>
+  <div class="botrow"><div class="stage" id="lessonBot" aria-hidden="true"><div class="shadow"></div><div class="robo"><div class="ant"></div><div class="cube head"><div class="fc front"><div class="visor"><span class="eye"></span><span class="eye"></span></div><div class="mouth"></div></div><div class="fc back"></div><div class="fc left"></div><div class="fc right"></div><div class="fc top"></div><div class="fc bottom"></div></div><div class="cube body"><div class="fc front"><div class="chest"></div></div><div class="fc back"></div><div class="fc left"></div><div class="fc right"></div><div class="fc top"></div><div class="fc bottom"></div></div><div class="arm l"></div><div class="arm r"></div></div></div><div class="bubble" id="lSay"></div></div>
+  <div class="boardwrap"><div class="chalk" id="lBoard"></div></div>
+  <div id="lWidget"></div>
+  <div class="lessonnav"><button class="btn alt" id="lBack">← Back</button><button class="btn" id="lNext">Next →</button></div>
+  <div class="dots" id="lDots"></div>
+</section>
+
+<section class="screen" id="play">
+  <div class="eyebrow" id="pEyebrow"></div>
+  <div class="botrow mini"><div class="stage" id="playBot" aria-hidden="true"><div class="shadow"></div><div class="robo"><div class="ant"></div><div class="cube head"><div class="fc front"><div class="visor"><span class="eye"></span><span class="eye"></span></div><div class="mouth"></div></div><div class="fc back"></div><div class="fc left"></div><div class="fc right"></div><div class="fc top"></div><div class="fc bottom"></div></div><div class="cube body"><div class="fc front"><div class="chest"></div></div><div class="fc back"></div><div class="fc left"></div><div class="fc right"></div><div class="fc top"></div><div class="fc bottom"></div></div><div class="arm l"></div><div class="arm r"></div></div></div><div class="bubble" id="pSay">Your turn!</div></div>
+  <div class="panel" id="qPanel">
+    <span class="counter" id="qCount"></span>
+    <div id="qBox"></div>
+    <div class="feedback" id="qFb"></div>
+    <div class="explain" id="qWhy"></div>
+  </div>
+  <button class="btn" id="qNext" disabled>Next →</button>
+</section>
+
+<section class="screen" id="sandbox">
+  <div class="eyebrow">Bonus · no points</div>
+  <h2>Duel sandbox</h2>
+  <div class="botrow mini"><div class="stage" id="sbBot" aria-hidden="true"><div class="shadow"></div><div class="robo"><div class="ant"></div><div class="cube head"><div class="fc front"><div class="visor"><span class="eye"></span><span class="eye"></span></div><div class="mouth"></div></div><div class="fc back"></div><div class="fc left"></div><div class="fc right"></div><div class="fc top"></div><div class="fc bottom"></div></div><div class="cube body"><div class="fc front"><div class="chest"></div></div><div class="fc back"></div><div class="fc left"></div><div class="fc right"></div><div class="fc top"></div><div class="fc bottom"></div></div><div class="arm l"></div><div class="arm r"></div></div></div><div class="bubble">Slide n and find the exact moment Computer B starts to win!</div></div>
+  <div class="panel sandbox">
+    <div class="big" id="sbN" style="margin-bottom:8px"></div>
+    <input type="range" id="sbSlider" min="0" max="100" value="40" aria-label="input size n">
+    <div class="duelrow" style="margin-top:12px"><div>Computer A · fast, 2n²: <b id="sbA"></b></div><div class="bar" id="sbAbar" style="background:var(--cyan)"></div></div>
+    <div class="duelrow" style="margin-top:10px"><div>Computer B · slow, 50 n lg n: <b id="sbB"></b></div><div class="bar" id="sbBbar" style="background:var(--pink)"></div></div>
+    <div class="feedback" id="sbWin"></div>
+  </div>
+  <button class="btn" id="sbNext">Continue →</button>
+</section>
+
+<section class="screen" id="end">
+  <div class="scard">
+    <div class="badge" id="badge"></div>
+    <div class="title" id="btitle"></div>
+    <div class="nm" id="sName"></div>
+    <div class="tot"><span id="sTot"></span><small> / <span id="sMax"></span></small></div>
+    <table id="sTable"></table>
+    <div class="stamp" id="stamp"></div>
+  </div>
+  <div class="botrow mini"><div class="stage" id="endBot" aria-hidden="true"><div class="shadow"></div><div class="robo"><div class="ant"></div><div class="cube head"><div class="fc front"><div class="visor"><span class="eye"></span><span class="eye"></span></div><div class="mouth"></div></div><div class="fc back"></div><div class="fc left"></div><div class="fc right"></div><div class="fc top"></div><div class="fc bottom"></div></div><div class="cube body"><div class="fc front"><div class="chest"></div></div><div class="fc back"></div><div class="fc left"></div><div class="fc right"></div><div class="fc top"></div><div class="fc bottom"></div></div><div class="arm l"></div><div class="arm r"></div></div></div><div class="bubble">Show this screen to your teacher. Logarithms are your superpower now!</div></div>
+  <button class="btn alt" id="again">Start over with a new name</button>
+</section>
+
+<section class="screen" id="podium">
+  <div class="eyebrow">Teacher view · put this on the projector</div>
+  <h2>Class Podium · Day 2</h2>
+  <p class="lead">Type one student per line as <code>Name, score</code>, then tap <b>Show podium</b>.</p>
+  <textarea id="podIn" placeholder="Ayesha, 410&#10;Priya, 385&#10;Fatima, 440"></textarea>
+  <button class="btn pink" id="podGo">Show podium</button>
+  <div id="podOut"></div>
+  <button class="teacherlink" id="podBack">← Back to the game</button>
+</section>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const COLORS=["#4de1ff","#ff5fa2","#ffd54a","#5ef2a0","#b18cff","#ff9f5a"];
+const A=xs=>'<span class="arr">'+xs.map(x=>'<span>'+x+'</span>').join("")+'</span>';
+const K=s=>'<span class="kw">'+s+'</span>';
+const L=(t,c)=>({t,c});   // board line, c = "key" | "ok"
+
+/* ================= CONTENT ================= */
+const ROUNDS=[
+{ id:"log", name:"Log Lab", slides:"Logarithms from scratch", color:"var(--green)",
+  lesson:[
+   {say:"Before any formula, let's fold paper. Tap <b>Fold</b> and watch the layers.",board:[L("Fold a paper in half: 2 layers"),L("Fold again: 4 layers"),L("Fold again: 8 layers"),L("Every fold DOUBLES the layers","key")],widget:"fold"},
+   {say:"Let me write down what happened with each fold.",board:[L("1 fold → 2 = 2¹"),L("2 folds → 2 × 2 = 4 = 2²"),L("3 folds → 2 × 2 × 2 = 8 = 2³"),L("10 folds → 1,024 = 2¹⁰ ≈ 1,000 ★","key")],widget:"table"},
+   {say:"Now the reverse question. I see <b>32 layers</b>. How many folds made them?",board:[L("2 × 2 × 2 × 2 × 2 = 32"),L("five 2s, so 5 folds"),L("We write: lg 32 = 5","key"),L("lg n = how many 2s multiply to make n"),L("lg n = x  means  2ˣ = n","key")]},
+   {say:"Same answer from the other side: keep <b>halving</b> until you reach 1. Tap a number.",board:[L("32 → 16 → 8 → 4 → 2 → 1"),L("5 halvings, so lg 32 = 5","key"),L("This is why binary search is so fast")],widget:"halve"},
+   {say:"What about numbers that aren't powers of 2? Logs can be decimals.",board:[L("2⁴ = 16   and   2⁵ = 32"),L("20 sits between 16 and 32"),L("so lg 20 is between 4 and 5","key"),L("(more exactly, about 4.32)")],widget:"between"},
+   {say:"My favourite shortcut: <b>2¹⁰ ≈ 1,000</b>. Every ×1,000 adds about 10 folds.",board:[L("lg 1,000 ≈ 10"),L("lg 10 lakh (10⁶) ≈ 20"),L("lg 100 crore (10⁹) ≈ 30","key"),L("Huge numbers, tiny logs!","ok")]},
+   {say:"For more accuracy, remember one number: <b>3.32</b>.",board:[L("2³ = 8  <  10  <  16 = 2⁴"),L("lg 10 ≈ 3.32","key"),L("lg 10ᵏ ≈ 3.32 × k","key"),L("lg 1 lakh = lg 10⁵ ≈ 5 × 3.32 = 16.6"),L("Check: 2¹⁶ = 65,536 < 1,00,000 < 1,31,072 = 2¹⁷ ✓","ok")]},
+   {say:"Got a calculator? Most only have <b>log</b> (base 10). Multiply its answer by 3.32. Try it below!",board:[L("lg n = log₁₀ n ÷ log₁₀ 2"),L("     = log₁₀ n ÷ 0.301"),L("     ≈ log₁₀ n × 3.32","key"),L("lg 500: 2.699 × 3.32 ≈ 8.97   (2⁹ = 512 ✓)","ok")],widget:"calc"},
+   {say:"Last thing: three rules. They all come from folding.",board:[L("lg(a × b) = lg a + lg b   (folds add up)","key"),L("lg(a ÷ b) = lg a − lg b"),L("lg(aᵏ) = k × lg a"),L("lg 4,000 = lg 4 + lg 1,000 ≈ 2 + 10 = 12"),L("Check: 2¹² = 4,096 ✓","ok")]}
+  ],
+  qs:[
+   {t:"mcq",q:"Fold a paper 6 times. How many layers? (2⁶)",opts:["12","36","64"],a:2,hint:"Double six times: 2, 4, 8, …",why:"2 → 4 → 8 → 16 → 32 → 64. Six doublings: 2⁶ = 64."},
+   {t:"mcq",q:"So what is lg 64?",opts:["6","8","32"],a:0,why:"lg 64 asks how many 2s multiply to 64. Since 2⁶ = 64, lg 64 = 6."},
+   {t:"mcq",q:"How many times can you halve 128 before reaching 1?",opts:["6","7","64"],a:1,hint:"128 → 64 → 32 → …",why:"128 → 64 → 32 → 16 → 8 → 4 → 2 → 1 is 7 halvings, so lg 128 = 7."},
+   {t:"mcq",q:"lg 100 lies between which two whole numbers?",opts:["5 and 6","6 and 7","9 and 10"],a:1,hint:"Find the powers of 2 just below and above 100.",why:"2⁶ = 64 and 2⁷ = 128, and 100 sits between them, so lg 100 is between 6 and 7 (about 6.64)."},
+   {t:"mcq",q:"Using 2¹⁰ ≈ 1,000: lg of 10 lakh (1,000,000) is about…",opts:["6","20","500,000"],a:1,why:"1,000,000 = 1,000 × 1,000, so lg ≈ 10 + 10 = 20. Ten lakh needs only about 20 halvings."},
+   {t:"mcq",q:"Using lg 10 ≈ 3.32: what is lg 10⁷ (1 crore)?",opts:["≈ 7","≈ 23.25","≈ 332"],a:1,why:"lg 10⁷ ≈ 7 × 3.32 = 23.25. You'll need this in the Computer Duel!"},
+   {t:"mcq",q:"Use the rule lg(a × b) = lg a + lg b. What is lg(8 × 1,024)?",opts:["13","30","8,192"],a:0,why:"lg 8 = 3 and lg 1,024 = 10, so lg(8 × 1,024) = 3 + 10 = 13. Check: 2¹³ = 8,192 ✓"},
+   {t:"mcq",q:"A calculator shows log₁₀ n = 4. What is lg n?",opts:["≈ 1.2","≈ 8","≈ 13.3"],a:2,why:"lg n ≈ log₁₀ n × 3.32 = 4 × 3.32 ≈ 13.3. (Here n = 10,000, and 2¹³ = 8,192 < 10,000 < 16,384 = 2¹⁴ ✓)"}
+  ]},
+{ id:"duel", name:"Duel Calculator", slides:"Why algorithms matter", color:"var(--cyan)", after:"sandbox",
+  lesson:[
+   {say:"Two computers, one race. My rule: <b>Time = instructions ÷ speed</b>.",board:[L("Computer A: 10¹⁰ instructions/sec · insertion sort · 2n²"),L("Computer B: 10⁷ instructions/sec · merge sort · 50 n lg n"),L("Race: n = 1 crore = 10⁷ numbers","key")]},
+   {say:"Computer A first. Watch me calculate.",board:[L("2n² = 2 × (10⁷)²"),L("     = 2 × 10¹⁴ instructions"),L("Time = 2 × 10¹⁴ ÷ 10¹⁰ = 2 × 10⁴ s"),L("= 20,000 s ÷ 3,600 ≈ 5.6 hours","key")]},
+   {say:"Now B. I need lg 10⁷, and that's your Log Lab trick!",board:[L("lg 10⁷ ≈ 7 × 3.32 = 23.25","ok"),L("50 × 10⁷ × 23.25 ≈ 1.16 × 10¹⁰ instructions"),L("Time = 1.16 × 10¹⁰ ÷ 10⁷ ≈ 1,163 s"),L("≈ 19.4 minutes","key")]},
+   {say:"The SLOW computer wins, about 17 times faster! Your turn now.",board:[L("A (fast hardware): 5.6 hours"),L("B (better algorithm): 19.4 minutes"),L("Better algorithm beats faster hardware","key")],widget:"race"}
+  ]},
+{ id:"spec", name:"Spec Detective", slides:"Algorithm specification and pseudocode", color:"var(--yellow)",
+  lesson:[
+   {say:"There are four ways to write the same recipe.",board:[L("Natural language: “remember the largest”"),L("Flowchart: boxes + decision diamonds"),L("Pseudocode: precise AND readable ✓","key"),L("Program code: Python, C, Java")]},
+   {say:"I follow Cormen's pseudocode rules exactly. Remember them!",board:[L("Indentation = what is inside a loop","key"),L("Arrays start at 1: A[2..4] = A[2], A[3], A[4]"),L("After  for i = 1 to 10,  i is 11"),L("x and y: y is checked only if x is true"),L("// starts a comment")]}
+  ]},
+{ id:"trace", name:"Trace Master", slides:"Insertion sort and loop invariants", color:"var(--orange,#ff9f5a)",
+  lesson:[
+   {say:"Insertion sort, the card player's way.",board:[L("for j = 2 to n: pick up key = A[j]"),L("slide every bigger card one place right"),L("drop the key into the gap"),L("Invariant: A[1..j−1] is always sorted","key")]},
+   {say:"Here's today's array, from Cormen Exercise 2.1-1. Trace it pass by pass!",board:[L("⟨31, 41, 59, 26, 41, 58⟩","key"),L("Initialization → Maintenance → Termination")]}
+  ]},
+{ id:"count", name:"Step Counter", slides:"Analyzing algorithms: counting steps", color:"var(--pink)",
+  lesson:[
+   {say:"I count <b>steps</b>, not seconds.",board:[L("RAM model: one basic step at a time"),L("add, compare, copy = constant time","key")]},
+   {say:"Counting comparisons in insertion sort:",board:[L("Sorted input: n − 1 comparisons → Θ(n)"),L("Reversed input: n(n − 1)/2 → Θ(n²)"),L("Keep the leading term, drop its constant","key")]}
+  ]},
+{ id:"notation", name:"Notation Lightning", slides:"Growth of functions: O, Ω, Θ", color:"var(--violet)",
+  lesson:[
+   {say:"Five notations compare functions like ≤, ≥, = compare numbers.",board:[L("O  ≈  ≤   (a ceiling)"),L("Ω  ≈  ≥   (a floor)"),L("Θ  ≈  =   (both at once)","key"),L("o  ≈  <      ω  ≈  >")]},
+   {say:"Lightning rules: pick <b>every</b> symbol that is true. 20 seconds each!",board:[L("If Θ is true, O and Ω are true too","key"),L("1 ≺ lg n ≺ √n ≺ n ≺ n lg n ≺ n² ≺ 2ⁿ ≺ n!")]}
+  ]}
+];
+ROUNDS.find(r=>r.id==="duel").qs=[
+   {t:"mcq",q:"What is lg of 1 lakh (10<sup>5</sup>), roughly?",opts:["5","17","50,000"],a:1,hint:"Use 3.32 × 5.",why:"lg 10<sup>5</sup> ≈ 3.32 × 5 ≈ 16.6, so about 17. It's the number of times you can halve 1 lakh before reaching 1."},
+   {t:"mcq",q:"For n = 1 lakh, how many instructions does Computer A need (2n²)?",opts:["2 × 10<sup>5</sup>","2 × 10<sup>10</sup>","10<sup>25</sup>"],a:1,hint:"(10<sup>5</sup>)² = 10<sup>10</sup>.",why:"2 × (10<sup>5</sup>)² = 2 × 10<sup>10</sup> instructions."},
+   {t:"mcq",q:"Computer A does 10<sup>10</sup> instructions per second. How long does it take for those 2 × 10<sup>10</sup> instructions?",opts:["0.2 seconds","2 seconds","20 seconds"],a:1,why:"2 × 10<sup>10</sup> ÷ 10<sup>10</sup> = 2 seconds."},
+   {t:"mcq",q:"Computer B needs 50 × 10<sup>5</sup> × 16.6 ≈ 8.3 × 10<sup>7</sup> instructions at 10<sup>7</sup> per second. Its time?",opts:["0.83 seconds","8.3 seconds","83 seconds"],a:1,why:"8.3 × 10<sup>7</sup> ÷ 10<sup>7</sup> = 8.3 seconds. So at 1 lakh, the fast computer A still wins (2 s vs 8.3 s)."},
+   {t:"mcq",q:"At n = 1 crore, A takes about 5.6 hours. B takes about…",opts:["19 minutes","5 hours","2 days"],a:0,why:"50 × 10<sup>7</sup> × 23.25 ÷ 10<sup>7</sup> ≈ 1,163 seconds ≈ 19.4 minutes. B is about 17× faster, despite slower hardware."},
+   {t:"mcq",q:"Around which n does Computer B start winning?",opts:["10,000","4.7 lakh","1 crore"],a:1,hint:"A wins at 1 lakh, B wins at 10 lakh.",why:"A's time ÷ B's time = n ÷ (25,000 × lg n). This passes 1 near n ≈ 4.7 lakh, and after that B wins forever."},
+   {t:"mcq",q:"Computer A gets an upgrade and becomes 10× faster again. Does B still win for large enough n?",opts:["Yes, just later","No, A wins forever now"],a:0,why:"Faster hardware is a fixed multiplier. n ÷ lg n grows without limit, so it overtakes any fixed multiplier. The crossover only moves further out."}
+];
+ROUNDS.find(r=>r.id==="spec").qs=[
+   {t:"mcq",q:"“Draw a box for each step and a diamond that asks: is this mark bigger than max?” Which way of writing is this?",opts:["Natural language","Flowchart","Pseudocode","Program code"],a:1,why:"Boxes for steps and diamonds for decisions are the flowchart symbols. Good for small algorithms, a maze for big ones."},
+   {t:"mcq",q:"Which form is best for analysing an algorithm on paper, as in this course?",opts:["Natural language","Flowchart","Pseudocode","Program code"],a:2,why:"Pseudocode is precise enough to count steps and prove correctness, without language details like semicolons and data types."},
+   {t:"mcq",q:"After this loop finishes, what is the value of i?",code:`${K("for")} i = 1 ${K("to")} 10\n    total = total + i`,opts:["10","11","It no longer exists"],a:1,why:"In Cormen's convention the loop counter keeps the value that ended the loop. The test fails when i becomes 11."},
+   {t:"mcq",q:"A = ⟨7, 3, 9, 1, 5⟩. What is A[2..4]?",opts:[A([3,9,1]),A([9,1,5]),A([7,3,9])],a:0,hint:"Positions start at 1, not 0.",why:"A[1] = 7, A[2] = 3, A[3] = 9, A[4] = 1. So A[2..4] = ⟨3, 9, 1⟩."},
+   {t:"mcq",q:"How many times does the last line run?",code:`${K("for")} j = 2 ${K("to")} n\n    x = x + 1\ny = y + 1`,opts:["Once","n − 1 times","n times"],a:0,why:"y = y + 1 is not indented under the for, so it is outside the loop and runs once, after the loop."},
+   {t:"mcq",q:"When i = 0, is A[0] ever looked at?",code:`${K("while")} i > 0 ${K("and")} A[i] > key`,opts:["Yes, it is compared with key","No, the check stops at i > 0"],a:1,why:"“and” short-circuits: since i > 0 is false, A[i] > key is never checked. That protects us from reading a position that doesn't exist."}
+];
+ROUNDS.find(r=>r.id==="trace").qs=[
+   {t:"mcq",q:`Start: ${A([31,41,59,26,41,58])}<br>Pass j = 2, key = 41. What happens?`,opts:["Nothing moves: 41 is already bigger than 31","41 moves to the front","31 and 41 swap"],a:0,why:"The key 41 is compared with 31; 31 is not bigger, so the loop stops after 1 comparison. Same for j = 3 with key 59."},
+   {t:"mcq",q:`Before j = 4: ${A([31,41,59,26,41,58])}<br>Key = 26. The array after this pass?`,opts:[A([26,31,41,59,41,58]),A([31,26,41,59,41,58]),A([26,41,59,31,41,58])],a:0,why:"26 is smaller than 59, 41 and 31, so all three slide right and 26 drops into position 1."},
+   {t:"mcq",q:`Before j = 5: ${A([26,31,41,59,41,58])}<br>Key = 41. The array after this pass?`,opts:[A([26,31,41,41,59,58]),A([26,31,41,59,41,58]),A([26,41,31,41,59,58])],a:0,why:"Only 59 is bigger than 41, so only 59 slides right. The key stops next to the other 41, because 41 > 41 is false."},
+   {t:"mcq",q:`Before j = 6: ${A([26,31,41,41,59,58])}<br>Key = 58. The final array?`,opts:[A([26,31,41,41,58,59]),A([26,31,41,58,41,59]),A([58,26,31,41,41,59])],a:0,why:"59 slides right, and 58 drops in front of it. Sorted!"},
+   {t:"mcq",q:"Just before pass j = 5 starts, which part is guaranteed sorted by the loop invariant?",opts:["A[1..4]","A[1..5]","The whole array"],a:0,why:"The invariant says A[1..j−1] is sorted. With j = 5, that is A[1..4]."},
+   {t:"mcq",q:"The loop stops when j = 7 (n + 1). Which proof step uses this to say the whole array is sorted?",opts:["Initialization","Maintenance","Termination"],a:2,why:"Termination: the invariant at j = n + 1 says A[1..n], the whole array, is sorted."},
+   {t:"mcq",q:"To sort in decreasing order instead, which line changes?",code:`5  ${K("while")} i > 0 ${K("and")} A[i] > key`,opts:["A[i] > key becomes A[i] < key","i > 0 becomes i ≥ 0","Nothing: just read the answer backwards"],a:0,why:"Slide a card right when it is smaller than the key, not bigger (Cormen Exercise 2.1-2). Reading backwards would cost an extra pass."}
+];
+ROUNDS.find(r=>r.id==="count").qs=[
+   {t:"mcq",q:"In the RAM model, which one counts as a single constant-time step?",opts:["Adding two numbers","Sorting a list","Finding the largest of n numbers"],a:0,why:"Adding is one basic instruction. Sorting and finding a maximum take many steps that grow with n."},
+   {t:"mcq",q:`How many comparisons does insertion sort make on ${A([1,2,3,4,5])}?`,opts:["4","5","10"],a:0,why:"Each of the 4 keys is compared once with its left neighbour and stays: n − 1 = 4. This is the best case."},
+   {t:"mcq",q:`And on ${A([5,4,3,2,1])}?`,opts:["4","10","25"],a:1,hint:"The keys pass 1, 2, 3 and 4 cards.",why:"1 + 2 + 3 + 4 = 10 = n(n − 1)/2. This is the worst case."},
+   {t:"mcq",q:`And on ${A([1,2,3,5,4])}?`,opts:["4","5","6"],a:1,hint:"Only the last key needs to move.",why:"Keys 2, 3 and 5 need 1 comparison each. Key 4 passes 5 (1 comparison) and stops at 3 (1 more): 3 + 2 = 5."},
+   {t:"mcq",q:"Worst case for 100 cards: how many comparisons?",opts:["100","4,950","10,000"],a:1,why:"n(n − 1)/2 = 100 × 99 ÷ 2 = 4,950."},
+   {t:"mcq",q:"Why do we usually plan for the worst case?",opts:["It gives a guarantee: never slower than this","It is the most common case","It is the easiest to calculate"],a:0,why:"The worst case is an upper bound for every input, like leaving for an exam by the rainy-day travel time."},
+   {t:"mcq",q:"Order of growth of 3n² + 5n + 2?",opts:["Θ(n)","Θ(n²)","Θ(3n²)"],a:1,why:"Keep the leading term, drop its constant: Θ(n²). We never write constants inside Θ."},
+   {t:"mcq",q:"Order of growth of 5 n lg n + 20n + 7?",opts:["Θ(n)","Θ(n lg n)","Θ(lg n)"],a:1,why:"n lg n grows faster than n, so it is the leading term: Θ(n lg n)."}
+];
+ROUNDS.find(r=>r.id==="notation").qs=[
+   {t:"multi",f:"3n² + 10n",g:"n²",a:["O","Ω","Θ"],why:"For n ≥ 1, 3n² ≤ 3n² + 10n ≤ 13n². Sandwiched, so Θ (and therefore O and Ω)."},
+   {t:"multi",f:"n",g:"n²",a:["O"],why:"n ≤ n², so O. But no constant makes n ≥ c·n² forever, so not Ω or Θ."},
+   {t:"multi",f:"n²",g:"n",a:["Ω"],why:"n² ≥ n, so Ω. It is not O(n): n² outgrows any c·n."},
+   {t:"multi",f:"½n² − 3n",g:"n²",a:["O","Ω","Θ"],why:"Cormen's example: c₁ = 1/14, c₂ = 1/2, n₀ = 7."},
+   {t:"multi",f:"2ⁿ⁺¹",g:"2ⁿ",a:["O","Ω","Θ"],why:"2ⁿ⁺¹ = 2 · 2ⁿ: only a constant factor 2."},
+   {t:"multi",f:"2²ⁿ",g:"2ⁿ",a:["Ω"],why:"2²ⁿ = 2ⁿ · 2ⁿ. The extra factor 2ⁿ is not a constant, so it is not O(2ⁿ) (Cormen Exercise 3.1-4)."},
+   {t:"multi",f:"lg n",g:"√n",a:["O"],why:"Logs lose to powers: lg n = o(√n), so O but not Ω."},
+   {t:"multi",f:"log₂ n",g:"log₁₀ n",a:["O","Ω","Θ"],why:"Changing the log base multiplies by a constant (about 3.32), so they are Θ of each other."},
+   {t:"mcq",q:"For ½n² − 3n ≥ (1/14)·n², what is the smallest n₀ that works?",opts:["1","6","7"],a:2,hint:"Try n = 6 and n = 7.",why:"At n = 6: 18 − 18 = 0, but 36/14 ≈ 2.6, so it fails. At n = 7: 24.5 − 21 = 3.5 and 49/14 = 3.5. It holds from n₀ = 7."},
+   {t:"order",pts:20,q:"Final challenge: order these from slowest-growing (top) to fastest-growing (bottom).",items:["42","lg n","√n","n","n lg n","n²","2ⁿ","n!"],why:"42 ≺ lg n ≺ √n ≺ n ≺ n lg n ≺ n² ≺ 2ⁿ ≺ n!"}
+];
+
+const qPts=q=>q.pts||10;
+const roundMax=r=>r.qs.reduce((s,q)=>s+qPts(q),0);
+const MAXALL=ROUNDS.reduce((s,r)=>s+roundMax(r),0);
+
+/* ================= STATE ================= */
+const fresh=()=>({name:"",scores:ROUNDS.map(()=>0),done:{},screen:"start",ri:0,qi:0,li:0,t0:0,t1:0});
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem("arena-day2v2"));if(s&&Array.isArray(s.scores)&&s.scores.length===ROUNDS.length)S=Object.assign(fresh(),s)}catch(e){}
+const save=()=>{try{localStorage.setItem("arena-day2v2",JSON.stringify(S))}catch(e){}};
+const total=()=>S.scores.reduce((a,b)=>a+b,0);
+function award(pts,key,el){
+  if(S.done[key]!==undefined)return;
+  S.done[key]=pts;S.scores[S.ri]+=pts;save();
+  const p=$("#pill");p.textContent=total();p.classList.add("bump");setTimeout(()=>p.classList.remove("bump"),220);
+  if(pts>0){const r=(el||p).getBoundingClientRect(),f=document.createElement("div");f.className="float";f.textContent="+"+pts;
+    f.style.left=Math.min(window.innerWidth-70,r.left+r.width/2-20)+"px";f.style.top=(r.top-10)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1200)}
+}
+function confetti(n){for(let k=0;k<n;k++){const c=document.createElement("i");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=COLORS[k%COLORS.length];
+  c.style.animationDuration=(1.3+Math.random()*1.4)+"s";c.style.animationDelay=(Math.random()*.3)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3300)}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ================= ROBOT ================= */
+function botAct(id,cls,ms){const r=document.querySelector("#"+id+" .robo");if(!r)return;r.classList.remove("talk","happy","sad");void r.offsetWidth;r.classList.add(cls);if(ms)setTimeout(()=>r.classList.remove(cls),ms)}
+const HAPPY=["Beep boop, correct!","Exactly right!","Nailed it!","My circuits approve!","Superb calculation!","You're a natural!"];
+const SAD=["Hmm, not quite. Try again!","Recalculating… try once more!","Close! Check the hint.","Think it through again."];
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+function say(id,html,mood){const b=document.getElementById(id);b.innerHTML=html;b.style.animation="none";void b.offsetWidth;b.style.animation=""}
+
+/* ================= NAV ================= */
+$("#steps").innerHTML=ROUNDS.map(()=>"<span></span>").join("")+"<span></span>";
+function show(id){
+  if(id!=="podium"){S.screen=id;save()}
+  $$(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+  document.body.classList.toggle("wide",id==="podium");
+  $("header").style.display=id==="podium"?"none":"";
+  const r=id==="start"?-1:id==="end"?ROUNDS.length:S.ri;
+  $$("#steps span").forEach((s,i)=>{s.className=i<r?"done":i===r?"on":""});
+  $("#who").textContent=S.name;$("#pill").textContent=total();$("#menuBtn").style.display=(S.name&&id!=="start"&&id!=="podium")?"":"none";
+  stopTimer();
+  if(id==="lesson")renderLesson();if(id==="play")renderQ();if(id==="sandbox")upd();if(id==="end")initEnd();
+  window.scrollTo(0,0);
+}
+
+/* ================= START ================= */
+function topicList(el,withScore){el.innerHTML="";ROUNDS.forEach((r,i)=>{const b=document.createElement("button");b.className="topic"+(withScore&&i===S.ri?" cur":"");b.style.setProperty("--c",r.color);
+  const done=r.qs.filter((q,k)=>S.done[r.id+"-"+k]!==undefined).length;
+  b.innerHTML=`<span class="n">${i+1}</span><span style="flex:1"><b>${r.name}</b><small>${r.slides}</small><small>${withScore?`${done}/${r.qs.length} answered · ${S.scores[i]}/${roundMax(r)} pts`:`Byte's lesson + ${r.qs.length} challenges · ${roundMax(r)} pts`}</small></span><span style="color:var(--muted)">›</span>`;
+  b.onclick=()=>jump(i);el.appendChild(b)})}
+function jump(i){
+  if(S.screen==="start"){const v=nameIn.value.trim();if(v.length<2){nameIn.focus();$("#mapHint").textContent="Type your name first (at least 2 letters), then tap a topic.";$("#mapHint").style.color="var(--yellow)";return}
+    S=fresh();S.name=v;S.t0=Date.now()}
+  S.ri=i;S.li=0;S.qi=0;save();closeMenu();show("lesson")}
+function openMenu(){topicList($("#menuList"),true);$("#menu").classList.add("on")}
+function closeMenu(){$("#menu").classList.remove("on")}
+$("#menuBtn").onclick=openMenu;$("#menuClose").onclick=closeMenu;$("#menu").onclick=e=>{if(e.target.id==="menu")closeMenu()};
+topicList($("#roundMap"),false);
+const nameIn=$("#nameIn");
+nameIn.addEventListener("input",()=>{$("#startBtn").disabled=nameIn.value.trim().length<2});
+nameIn.addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("#startBtn").disabled)$("#startBtn").click()});
+$("#startBtn").onclick=()=>{S=fresh();S.name=nameIn.value.trim();S.t0=Date.now();save();show("lesson")};
+$("#again").onclick=()=>{S=fresh();save();nameIn.value="";$("#startBtn").disabled=true;$("#mapHint").style.color="";show("start")};
+$("#toPodium").onclick=()=>show("podium");
+$("#podBack").onclick=()=>show(S.name&&S.screen!=="start"?S.screen:"start");
+
+/* ================= LESSON ================= */
+let talkTimer=null;
+function renderLesson(){
+  const r=ROUNDS[S.ri],st=r.lesson[S.li];
+  $("#lEyebrow").innerHTML=`Round ${S.ri+1} of ${ROUNDS.length} · Byte's lesson <span class="slidetag">${r.slides}</span>`;
+  $("#lTitle").textContent=r.name;
+  say("lSay",st.say);
+  clearTimeout(talkTimer);botAct("lessonBot","talk");talkTimer=setTimeout(()=>botAct("lessonBot","none"),Math.min(5000,900+st.board.length*700));
+  const bd=$("#lBoard");bd.innerHTML="";bd.style.animation="none";void bd.offsetWidth;bd.style.animation="";
+  st.board.forEach((l,i)=>{const d=document.createElement("div");d.className="ln "+(l.c||"");d.innerHTML=l.t;d.style.animationDelay=(0.35+i*0.75)+"s";bd.appendChild(d)});
+  const w=$("#lWidget");w.innerHTML="";if(st.widget&&WIDGETS[st.widget])WIDGETS[st.widget](w);
+  $("#lDots").innerHTML=r.lesson.map((_,i)=>`<i class="${i===S.li?"on":""}"></i>`).join("");
+  $("#lBack").disabled=S.li===0;
+  $("#lNext").textContent=S.li===r.lesson.length-1?"Start the challenge →":"Next →";
+}
+$("#lBack").onclick=()=>{if(S.li>0){S.li--;save();renderLesson();window.scrollTo(0,0)}};
+$("#lNext").onclick=()=>{const r=ROUNDS[S.ri];if(S.li<r.lesson.length-1){S.li++;save();renderLesson();window.scrollTo(0,0)}else{S.qi=0;save();show("play")}};
+
+/* ---- widgets ---- */
+const WIDGETS={
+  fold(w){
+    let folds=0;
+    w.innerHTML=`<div class="widget"><div class="foldscene"><div class="stack" id="stk"></div></div><div class="wstat" id="fst"></div><div class="btnrow"><button class="btn" id="fBtn">Fold!</button><button class="btn alt" id="fRst">Unfold</button></div></div>`;
+    const draw=(fresh)=>{const layers=Math.pow(2,folds),show=Math.min(layers,28),stk=$("#stk");stk.innerHTML="";
+      for(let i=0;i<show;i++){const s=document.createElement("div");s.className="sheet"+(fresh&&i>=show/2?" new":"");s.style.transform=`translateZ(${i*3}px)`;stk.appendChild(s)}
+      stk.style.transform=`rotateX(58deg) rotateZ(-32deg) scale(${1-Math.min(folds,6)*0.06})`;
+      $("#fst").innerHTML=`Folds: <b>${folds}</b> · Layers: <b>${layers.toLocaleString("en-IN")}</b> = 2<sup>${folds}</sup>`+(folds>=10?"<br>≈ 1,000! Remember 2¹⁰ ≈ 1,000":"");
+      $("#fBtn").disabled=folds>=10};
+    draw(false);
+    $("#fBtn").onclick=()=>{folds++;draw(true);botAct("lessonBot","happy",700)};
+    $("#fRst").onclick=()=>{folds=0;draw(false)};
+  },
+  table(w){
+    let h='<div class="widget"><div class="ptable"><div class="hd">folds</div><div class="hd">power</div><div class="hd">layers</div>';
+    for(let k=0;k<=10;k++){const star=k===10?" star":"";const d=(0.2+k*0.18)+"s";h+=`<div class="${star}" style="animation-delay:${d}">${k}</div><div class="${star}" style="animation-delay:${d}">2<sup>${k}</sup></div><div class="${star}" style="animation-delay:${d}">${Math.pow(2,k).toLocaleString("en-IN")}</div>`}
+    h+='</div><div class="tower">';for(let k=0;k<=10;k++)h+=`<i style="height:${8+k*10}px;animation-delay:${0.2+k*0.18}s" title="2^${k}"></i>`;
+    h+='</div><p class="ref" style="text-align:center;margin:6px 0 0">Each bar: one more fold. The count doubles every step.</p></div>';w.innerHTML=h;
+  },
+  halve(w){
+    w.innerHTML=`<div class="widget"><div class="btnrow"><button class="btn alt" data-h="32">32</button><button class="btn alt" data-h="1024">1,024</button><button class="btn alt" data-h="65536">65,536</button></div><div class="halve" id="hv"></div><div class="wstat" id="hres"></div></div>`;
+    w.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{let n=+b.dataset.h;const seq=[n];while(n>1){n/=2;seq.push(n)}
+      $("#hv").innerHTML=seq.map((v,i)=>(i?`<span class="ar" style="animation-delay:${i*0.15}s">→</span>`:"")+`<span class="h${i===seq.length-1?" last":""}" style="animation-delay:${i*0.15}s">${v.toLocaleString("en-IN")}</span>`).join("");
+      $("#hres").innerHTML=`lg ${(+b.dataset.h).toLocaleString("en-IN")} = <b>${seq.length-1}</b> (halved ${seq.length-1} times)`;botAct("lessonBot","happy",700)});
+  },
+  between(w){
+    const lo=16,hi=32,x=20,pos=v=>((v-lo)/(hi-lo)*80+10)+"%";
+    w.innerHTML=`<div class="widget"><div class="numline"><div class="axis"></div><div class="tick" style="left:${pos(16)}"><b></b>16 = 2⁴</div><div class="tick" style="left:${pos(32)}"><b></b>32 = 2⁵</div><div class="mark" style="left:${pos(x)}">20<b></b></div></div>
+      <div class="wstat">4 &lt; lg 20 &lt; 5 · lg 20 ≈ <b>4.32</b></div></div>`;
+  },
+  calc(w){
+    w.innerHTML=`<div class="widget"><div class="calcrow"><input type="number" id="cIn" value="500" min="1" inputmode="numeric" aria-label="a number"><button class="btn" id="cGo" style="width:auto;margin:0;padding:10px 16px;white-space:nowrap">lg it!</button></div><div class="calcout" id="cOut"></div></div>`;
+    const go=()=>{const n=+$("#cIn").value;if(!(n>=1)){$("#cOut").textContent="Type a number of 1 or more.";return}
+      const l10=Math.log10(n),lg2=Math.log2(n),f=Math.floor(lg2);
+      $("#cOut").innerHTML=`Step 1: log₁₀ ${n.toLocaleString("en-IN")} = ${l10.toFixed(3)}<br>Step 2: × 3.32 → lg ${n.toLocaleString("en-IN")} ≈ <b style="color:var(--yellow)">${(l10*3.3219).toFixed(2)}</b><br><span class="ok">Check: 2<sup>${f}</sup> = ${Math.pow(2,f).toLocaleString("en-IN")} ≤ ${n.toLocaleString("en-IN")} ${Math.pow(2,f)===n?"":"&lt; "+Math.pow(2,f+1).toLocaleString("en-IN")+" = 2<sup>"+(f+1)+"</sup>"} ✓</span>`;
+      botAct("lessonBot","happy",700)};
+    $("#cGo").onclick=go;$("#cIn").addEventListener("keydown",e=>{if(e.key==="Enter")go()});go();
+  },
+  race(w){
+    w.innerHTML=`<div class="widget racebars"><div class="r">Computer A · 5.6 hours<div class="b" id="rbA" style="background:var(--cyan)"></div></div><div class="r">Computer B · 19.4 minutes<div class="b" id="rbB" style="background:var(--pink)"></div></div><p class="ref" style="margin:4px 0 0">Bar = time taken. Shorter is better.</p></div>`;
+    setTimeout(()=>{$("#rbA").style.width="100%";$("#rbB").style.width=(19.4/336*100)+"%"},2600);
+  }
+};
+
+/* ================= QUESTIONS ================= */
+let att=0,picked=new Set(),timer=null,order=[];
+function stopTimer(){clearInterval(timer);timer=null}
+function keyOf(){return ROUNDS[S.ri].id+"-"+S.qi}
+function cheer(ok){if(ok){say("pSay",pickOne(HAPPY));botAct("playBot","happy",800)}else{say("pSay",pickOne(SAD));botAct("playBot","sad",600)}}
+function renderQ(){
+  const r=ROUNDS[S.ri],q=r.qs[S.qi];att=0;
+  $("#pEyebrow").innerHTML=`Round ${S.ri+1} · ${r.name} <span class="slidetag">${r.slides}</span>`;
+  $("#qCount").textContent=(S.qi+1)+" / "+r.qs.length;
+  const p=$("#qPanel");p.classList.remove("flipin");void p.offsetWidth;p.classList.add("flipin");
+  say("pSay",S.qi===0?"Your turn! Question 1 coming up.":["Next one!","Keep going!","Here's another!","Ready? Go!"][S.qi%4]);
+  $("#qFb").textContent="";$("#qFb").className="feedback";$("#qWhy").classList.remove("show");$("#qNext").disabled=true;
+  const last=S.qi===r.qs.length-1;
+  $("#qNext").textContent=last?(r.after?"Bonus: duel sandbox →":S.ri===ROUNDS.length-1?"See my score card 🏆":"Next round →"):"Next →";
+  const done=S.done[keyOf()]!==undefined;
+  if(q.t==="mcq")renderMcq(q,done);else if(q.t==="multi")renderMulti(q,done);else renderOrder(q,done);
+}
+function reveal(q,ok,msg){
+  $("#qFb").textContent=msg!==undefined?msg:(ok?"Correct!":"");$("#qFb").className="feedback "+(ok?"ok":"bad");
+  $("#qWhy").innerHTML=q.why;$("#qWhy").classList.add("show");$("#qNext").disabled=false;
+}
+function renderMcq(q,done){
+  const ord=shuffle(q.opts.map((o,i)=>i));
+  $("#qBox").innerHTML=`<div class="qtext">${q.q}</div>${q.code?`<pre class="code">${q.code}</pre>`:""}<div class="mcq" id="opts"></div>`;
+  const box=$("#opts");
+  ord.forEach(i=>{const b=document.createElement("button");b.innerHTML=q.opts[i];
+    if(done){b.disabled=true;if(i===q.a)b.classList.add("right")}
+    b.onclick=()=>{
+      if(i===q.a){b.classList.add("right");$$("#opts button").forEach(x=>x.disabled=true);const p=qPts(q);award([p,Math.round(p/2),Math.round(p/5)][Math.min(att,2)],keyOf(),b);reveal(q,true);cheer(true);confetti(14)}
+      else{att++;b.classList.add("wrong");b.disabled=true;cheer(false);$("#qFb").innerHTML="Not quite. Try again."+(q.hint?" <span style='color:var(--yellow)'>Hint: "+q.hint+"</span>":"");$("#qFb").className="feedback bad"}
+    };box.appendChild(b)});
+  if(done)reveal(q,true,"");
+}
+function renderMulti(q,done){
+  picked=new Set();
+  $("#qBox").innerHTML=`<div class="qtext">Which symbols are true? Select every one that applies.</div><div class="timer"><i id="tBar"></i></div>
+   <div class="statement"><span class="f">${q.f}</span> = <span class="blank" id="blank">?</span>( <span class="g">${q.g}</span> )</div>
+   <div class="picks"><button class="pick" data-s="O">O<small>upper</small></button><button class="pick" data-s="Ω">Ω<small>lower</small></button><button class="pick" data-s="Θ">Θ<small>tight</small></button></div>
+   <button class="btn pink" id="lock">Lock in</button>`;
+  $$(".pick").forEach(b=>b.onclick=()=>{const s=b.dataset.s;if(picked.has(s)){picked.delete(s);b.classList.remove("sel")}else{picked.add(s);b.classList.add("sel")}});
+  const lock=timeout=>{stopTimer();const ans=new Set(q.a),ok=picked.size===ans.size&&[...picked].every(s=>ans.has(s));
+    $$(".pick").forEach(b=>{b.disabled=true;if(ans.has(b.dataset.s))b.classList.add("correct")});$("#lock").disabled=true;$("#blank").textContent=q.a.join(", ");
+    if(!done){award(ok?qPts(q):0,keyOf(),$("#lock"));cheer(ok);if(ok)confetti(16)}
+    reveal(q,ok||done,done?"":(ok?"Correct!":(timeout&&!picked.size?"Time's up!":"Not quite.")+" Answer: "+q.a.join(", ")));};
+  $("#lock").onclick=()=>lock(false);
+  if(done){lock(false);return}
+  const t0=performance.now(),T=20;
+  timer=setInterval(()=>{const left=T-(performance.now()-t0)/1000;$("#tBar").style.width=Math.max(0,left/T*100)+"%";if(left<=0)lock(true)},100);
+}
+function renderOrder(q,done){
+  const correct=q.items.slice();
+  if(done)order=correct.slice();else{do{order=shuffle(correct)}while(order.every((x,i)=>x===correct[i]))}
+  $("#qBox").innerHTML=`<div class="qtext">${q.q}</div><ol class="ro-list" id="ro"></ol><button class="btn" id="chk">Check my order</button>`;
+  let marks=done?order.map(()=>true):null;
+  const draw=()=>{const el=$("#ro");el.innerHTML="";order.forEach((it,i)=>{const li=document.createElement("li");li.className="ro"+(marks?(marks[i]?" ok":" bad"):"");
+    li.innerHTML=`<div class="main"><span class="txt">${it}</span><span class="ctrl"><button data-m="-1" aria-label="move up">▲</button><button data-m="1" aria-label="move down">▼</button></span></div>`;
+    const [u,d]=li.querySelectorAll("button");u.disabled=done||i===0;d.disabled=done||i===order.length-1;
+    [u,d].forEach(b=>b.onclick=()=>{const k=i+ +b.dataset.m;[order[i],order[k]]=[order[k],order[i]];marks=null;draw()});el.appendChild(li)})};
+  draw();
+  $("#chk").disabled=done;
+  $("#chk").onclick=()=>{marks=order.map((x,i)=>x===correct[i]);const c=marks.filter(Boolean).length;
+    if(c===correct.length){done=true;draw();$("#chk").disabled=true;const p=qPts(q);award([p,Math.round(p*.75),Math.round(p/2),Math.round(p/4)][Math.min(att,3)],keyOf(),$("#chk"));reveal(q,true,"Perfect order!");cheer(true);confetti(40)}
+    else{att++;draw();cheer(false);$("#qFb").textContent=c+" of "+correct.length+" in the right place (green). Keep going!";$("#qFb").className="feedback bad"}};
+  if(done)reveal(q,true,"");
+}
+$("#qNext").onclick=()=>{
+  const r=ROUNDS[S.ri];
+  if(S.qi<r.qs.length-1){S.qi++;save();renderQ();window.scrollTo(0,0);return}
+  if(r.after){show(r.after);return}
+  nextRound();
+};
+function nextRound(){if(S.ri<ROUNDS.length-1){S.ri++;S.qi=0;S.li=0;save();show("lesson")}else show("end")}
+
+/* ================= SANDBOX ================= */
+const lg=Math.log2;
+function fmtT(s){if(s<1)return(s*1000).toFixed(s<0.01?2:0)+" ms";if(s<60)return s.toFixed(1)+" s";if(s<3600)return(s/60).toFixed(1)+" min";if(s<86400)return(s/3600).toFixed(1)+" hours";return(s/86400).toFixed(1)+" days"}
+function fmtN(n){if(n>=1e7)return(n/1e7).toFixed(n>=1e8?0:1)+" crore";if(n>=1e5)return(n/1e5).toFixed(n>=1e6?0:1)+" lakh";return Math.round(n).toLocaleString("en-IN")}
+function upd(){
+  const v=+$("#sbSlider").value,n=Math.round(Math.pow(10,3+v/100*5)),a=2*n*n/1e10,b=50*n*lg(n)/1e7,mx=Math.max(a,b);
+  $("#sbN").textContent="n = "+fmtN(n);$("#sbA").textContent=fmtT(a);$("#sbB").textContent=fmtT(b);
+  $("#sbAbar").style.width=Math.max(1,a/mx*100)+"%";$("#sbBbar").style.width=Math.max(1,b/mx*100)+"%";
+  $("#sbWin").textContent=a<b?"A wins: fast hardware is ahead":"B wins: the better algorithm is ahead";$("#sbWin").className="feedback "+(a<b?"":"ok");
+}
+$("#sbSlider").oninput=upd;
+$("#sbNext").onclick=nextRound;
+
+/* ================= END ================= */
+function initEnd(){
+  if(!S.t1){S.t1=Date.now();save()}
+  const t=total(),pct=t/MAXALL;
+  const tier=pct>=.9?["🏆","Arena Champion"]:pct>=.75?["🥇","Algorithm Ace"]:pct>=.55?["🥈","Step Master"]:["🌱","Rising Coder"];
+  $("#badge").textContent=tier[0];$("#btitle").textContent=tier[1];$("#sName").textContent=S.name||"Player";$("#sTot").textContent=t;$("#sMax").textContent=MAXALL;
+  $("#sTable").innerHTML=ROUNDS.map((r,i)=>`<tr><td>Round ${i+1} · ${r.name}</td><td>${S.scores[i]} / ${roundMax(r)}</td></tr>`).join("");
+  const mins=S.t0?Math.max(1,Math.round((S.t1-S.t0)/60000)):0,d=new Date(S.t1||Date.now());
+  $("#stamp").textContent=(mins?"Finished in "+mins+" min · ":"")+d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+" "+d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+  botAct("endBot","happy",900);confetti(70);
+}
+
+/* ================= PODIUM ================= */
+try{const p=localStorage.getItem("arena-podium-day2");if(p)$("#podIn").value=p}catch(e){}
+$("#podGo").onclick=()=>{
+  const raw=$("#podIn").value;try{localStorage.setItem("arena-podium-day2",raw)}catch(e){}
+  const rows=raw.split(/\n/).map(l=>{const m=l.match(/^\s*(.+?)\s*[,\t:-]\s*(\d+)\s*$/);return m?{n:m[1],s:+m[2]}:null}).filter(Boolean).sort((a,b)=>b.s-a.s);
+  if(!rows.length){$("#podOut").innerHTML='<p class="bad">Couldn\'t read any lines. Use the format: Name, score</p>';return}
+  const top=[rows[1],rows[0],rows[2]],hs=[120,170,90],cols=["#c9d3e6","#ffd54a","#e3a06b"],pl=[2,1,3];
+  let h='<div class="podium">'+top.map((r,i)=>r?'<div class="pod"><div class="pn">'+esc(r.n)+'</div><div class="ps">'+r.s+' pts</div><div class="blk" style="height:'+hs[i]+'px;background:'+cols[i]+'">'+pl[i]+'</div></div>':'<div class="pod"></div>').join("")+'</div>';
+  h+='<div class="panel"><ol class="lb">'+rows.map((r,i)=>'<li><span><b>'+(i+1)+'.</b>'+esc(r.n)+'</span><span style="font-family:var(--mono);font-weight:800">'+r.s+'</span></li>').join("")+'</ol></div>';
+  $("#podOut").innerHTML=h;confetti(90);
+};
+
+/* ================= BOOT ================= */
+window.addEventListener("hashchange",()=>{if(location.hash==="#teacher"||location.hash==="#podium")show("podium")});
+if(location.hash==="#teacher"||location.hash==="#podium")show("podium");
+else if(S.name&&S.screen&&S.screen!=="podium"&&S.screen!=="start")show(S.screen);
+else show("start");
+})();
+</script>
+</body>
+</html>
